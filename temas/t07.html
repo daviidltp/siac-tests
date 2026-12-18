@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIAC · Test Tema 7</title>
+<style>
+:root{ --bg:#fbf8f0; --paper:#fffdf8; --ink:#1b2240; --mute:#6a6e84; --accent:#3d57d6; --soft:#dfe5fb; --line:rgba(27,34,64,.14);
+  --ok:#2f7d4f; --okbg:#e3f1e8; --ko:#b8432f; --kobg:#f6e1dc;
+  --serif:"Charter","Bitstream Charter","Iowan Old Style",Georgia,serif; --sans:"Inter","SF Pro Text",system-ui,-apple-system,sans-serif }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg)}
+body{font-family:var(--serif);color:var(--ink)}
+#app{min-height:100vh;display:flex;flex-direction:column;padding:clamp(20px,3.2vw,48px) clamp(20px,6vw,110px)}
+.eyebrow{font:600 clamp(11px,.9vw,14px)/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.eyebrow a{color:inherit}
+h1{font-weight:400;font-size:clamp(34px,4.2vw,64px);line-height:1.08;margin:18px 0 16px;letter-spacing:-.01em}
+.lede{font-size:clamp(18px,1.6vw,24px);line-height:1.5;color:var(--mute);margin-bottom:34px;max-width:60ch}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:1000px}
+.mode{text-align:left;font-family:var(--serif);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px;cursor:pointer}
+.mode:hover,.mode:focus{border-color:var(--accent);outline:none}
+.mode b{display:block;font-weight:400;font-size:clamp(22px,1.9vw,30px);margin-bottom:8px}
+.mode span{font:400 clamp(14px,1.1vw,17px)/1.5 var(--sans);color:var(--mute)}
+.keys{font:400 clamp(13px,1vw,15px)/1.7 var(--sans);color:var(--mute);margin-top:28px}
+kbd{font:600 .85em/1 var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 6px;background:var(--paper);color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.small{font:500 clamp(13px,1vw,15px)/1.4 var(--sans);color:var(--mute)}
+.bar{height:4px;background:var(--line);border-radius:2px;margin:16px 0 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qwrap{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:1250px;width:100%;margin:0 auto;padding:clamp(18px,3vh,40px) 0}
+.q{font-size:clamp(24px,2.5vw,40px);line-height:1.3;margin-bottom:clamp(20px,3.4vh,38px)}
+.opts{display:flex;flex-direction:column;gap:clamp(10px,1.6vh,16px)}
+.opt{display:flex;gap:18px;align-items:flex-start;text-align:left;font:400 clamp(18px,1.6vw,26px)/1.42 var(--serif);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:clamp(14px,1.8vh,20px) 22px;cursor:pointer}
+.opt:hover{border-color:rgba(61,87,214,.5)}
+.opt .k{flex:none;font:600 clamp(13px,1vw,16px)/1 var(--sans);width:1.9em;height:1.9em;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mute);margin-top:.1em}
+.opt.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.opt.sel .k{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.ko{background:var(--kobg);border-color:var(--ko)}
+.opt.ko .k{background:var(--ko);border-color:var(--ko);color:#fff}
+.exp{margin-top:clamp(16px,2.6vh,26px);border-left:4px solid var(--ok);padding:6px 0 6px 18px;font-size:clamp(17px,1.4vw,22px);line-height:1.5}
+.exp.bad{border-color:var(--ko)}
+.exp b.l{font:600 clamp(11px,.9vw,13px)/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ok);display:block;margin-bottom:8px}
+.exp.bad b.l{color:var(--ko)}
+.nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;opacity:0;transition:opacity .3s;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px}
+body.mv .nav,.nav:hover,.nav.show{opacity:1}
+.btn{font:600 14px/1 var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:11px 17px;cursor:pointer}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.res{max-width:1100px;width:100%;margin:0 auto}
+.score{font-size:clamp(56px,7vw,110px);font-weight:400;line-height:1;margin:22px 0 10px}
+.rev{margin-top:30px;border-top:1px solid var(--line)}
+.rev .it{padding:18px 0;border-bottom:1px solid var(--line);font-size:clamp(16px,1.3vw,20px);line-height:1.5}
+.rev .it .tag{font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ko);margin-bottom:8px;display:block}
+.rev .it p{margin-top:6px;color:var(--mute);font-size:.92em}
+.resnav{display:flex;gap:12px;margin-top:30px}
+@media (max-width:700px){.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const D={"id": "t07", "titulo": "Tema 7", "sobre": "defensas frente a ataques adversarios: entrenamiento robusto, detección, certificados y recuperación", "preguntas": [{"q": "Dos defensas tienen la misma exactitud limpia. ¿Qué hay que comparar para elegir una frente a una amenaza concreta?", "o": ["Su resultado ante ataques adaptativos, su coste y el riesgo que dejan", "Su exactitud limpia en más pruebas, su latencia y su tamaño", "Su resultado ante el ataque original, sin tener en cuenta la defensa"], "e": "Una defensa se valora por el riesgo que reduce frente a un atacante que la conoce y por lo que cuesta. Repetir pruebas limpias solo mide la utilidad, y un ataque que ignora la defensa no es representativo."}, {"q": "Un detector genera una alerta y otro componente retiene el correo para revisarlo. ¿Qué función cumple cada paso?", "o": ["La alerta es detección y la retención es mitigación", "La alerta es mitigación y la retención es verificación", "La alerta es verificación y la retención es recuperación"], "e": "Detectar es generar una señal, y mitigar es reducir el impacto aunque el ataque ya haya llegado. La recuperación restaura un estado fiable después de un compromiso, y retener un correo no lo hace."}, {"q": "La ficha de un control ya indica qué protege, dónde actúa, con qué técnica y con qué pruebas se evalúa. ¿Qué componente falta?", "o": ["La respuesta cuando detecta el ataque o no lo contiene", "La fase del ciclo de vida en la que se aplica", "El mecanismo con el que se aplica la protección"], "e": "Faltaría ℱ, la respuesta ante fallo. La fase es el lugar ℒ y la técnica es el mecanismo ℳ, que la ficha ya tiene."}, {"q": "¿Qué minimiza el entrenamiento convencional por minimización del riesgo empírico (ERM)?", "o": ["La pérdida media sobre las muestras de entrenamiento", "La mayor pérdida entre las perturbaciones permitidas", "La pérdida media sobre el conjunto de prueba final"], "e": "ERM ajusta θ para bajar la pérdida media de las n muestras observadas. Buscar la mayor pérdida dentro de Δ es el máximo interno del entrenamiento robusto, que ERM no tiene."}, {"q": "En el entrenamiento robusto min–max, ¿para qué sirve el máximo interno?", "o": ["Para buscar una perturbación permitida que suba la pérdida", "Para buscar los pesos que bajen la pérdida en entradas difíciles", "Para buscar etiquetas que coincidan con los errores del modelo"], "e": "El máximo interno cambia δ dentro de Δ(x_i) para encontrar una entrada difícil. Ajustar los pesos θ es el trabajo del mínimo externo."}, {"q": "En cada lote del bucle de entrenamiento robusto, ¿qué cambia en cada fase?", "o": ["Primero la entrada con los pesos fijos y luego los pesos", "Primero los pesos con la entrada fija y luego la entrada", "La entrada en las dos fases, con los pesos siempre fijos"], "e": "La búsqueda adversaria modifica la entrada con el modelo quieto, y después el optimizador actualiza θ con las entradas perturbadas. El orden inverso confunde el ataque interno con el paso de aprendizaje."}, {"q": "¿Por qué entrenar con PGD como adversario interno cuesta más que con FGSM?", "o": ["Recalcula el gradiente y proyecta en cada uno de sus K pasos", "Calcula el gradiente respecto a los pesos en cada uno de sus pasos", "Necesita un conjunto de referencia protegido en cada lote"], "e": "FGSM da un solo paso con una evaluación del gradiente respecto a la entrada, y PGD repite el cálculo y la proyección K veces, a veces con reinicios. Los gradientes de PGD son respecto a la entrada, no a los pesos."}, {"q": "Un modelo entrenado con ejemplos FGSM resiste bien los ataques FGSM. ¿Qué se puede concluir?", "o": ["Nada sobre PGD hasta evaluarlo con ataques iterativos y alternativos", "Que también resistirá PGD, porque usa el mismo signo del gradiente", "Que su robustez está certificada para la norma L∞ con ese ε"], "e": "FGSM sigue una sola dirección local y puede no encontrar entradas que PGD sí encuentra. Resistir un ataque empírico tampoco es un certificado, que exige una garantía para toda la región."}, {"q": "En la pérdida mixta L_total = (1 − λ) · L_clean + λ · L_adv, ¿qué expresa λ?", "o": ["El peso de la pérdida adversaria dentro de la pérdida total", "La proporción de ataques que resistirá el modelo entrenado", "El cambio máximo que se permite al atacante en cada componente"], "e": "λ pondera dos errores y su efecto hay que medirlo. El cambio máximo por componente es ε, y la tasa de ataques resistidos sale de la evaluación, no de λ."}, {"q": "En el ejemplo hipotético del tema, el modelo robusto moderado tiene un 95 % de exactitud limpia y un 58 % adversaria. ¿Qué se puede afirmar?", "o": ["Son aciertos en dos condiciones y no permiten deducir λ", "Indican que se entrenó con un valor de λ igual a 0,58", "Indican que el 37 % de su entrenamiento era adversario"], "e": "Las dos exactitudes se miden en pruebas distintas, no suman 100 % y no dicen qué λ se usó. Restarlas o leer una como λ mezcla medidas que no están relacionadas así."}, {"q": "Una configuración resiste mejor los ataques pero bloquea más correos legítimos. ¿Cómo se decide si conviene?", "o": ["Valorando los dos efectos y lo que cuesta cada tipo de error", "Eligiendo la que tenga más exactitud bajo ataque", "Eligiendo la que tenga más exactitud con datos limpios"], "e": "No hay un equilibrio universal, y la elección depende del impacto de una evasión, del coste de los errores ordinarios y de las restricciones del sistema. Quedarse con una sola métrica ignora la otra mitad del problema."}, {"q": "Un modelo se entrena contra perturbaciones L∞ de tamaño ε. ¿Qué respalda directamente ese entrenamiento?", "o": ["Una mejora frente a L∞ que hay que comprobar con esa amenaza", "La misma mejora frente a L₂ si se usa el mismo valor de ε", "Una garantía formal de que no habrá errores dentro de L∞"], "e": "Cada norma define una región distinta, así que la robustez no se transfiere sola a L₂ ni a otros cambios. Y el entrenamiento adversario da robustez empírica, no un certificado."}, {"q": "¿Qué distingue el aumento de datos del entrenamiento adversario?", "o": ["El adversario busca el cambio que más sube la pérdida del modelo", "El aumento cambia las entradas y el adversario solo los pesos", "El aumento conserva la etiqueta y el adversario la cambia"], "e": "El aumento usa variaciones válidas fijadas de antemano, y el entrenamiento adversario busca activamente las más dañinas. Los dos modifican entradas y los dos conservan la etiqueta correcta."}, {"q": "Se coloca una transformación g antes del clasificador f_θ. ¿Qué debe atacar una evaluación adaptativa?", "o": ["La cadena completa, es decir, f_θ(g(x))", "El clasificador solo, sobre la entrada x", "La transformación sola, es decir, g(x)"], "e": "El modelo procesa g(x), así que el atacante adaptativo optimiza contra toda la cadena. Atacar solo f_θ ignora la defensa, y atacar solo g no dice nada de la clasificación."}, {"q": "Un detector da una puntuación anómala a una entrada. ¿Qué indica eso por sí solo?", "o": ["Que la entrada es inusual respecto a las referencias conocidas", "Que se ha confirmado una manipulación adversaria de la entrada", "Que el clasificador ha elegido una clase incorrecta para ella"], "e": "Una puntuación anómala es una señal de riesgo que activa una respuesta, como la abstención o la revisión. Una entrada legítima puede ser rara sin ser un ataque."}, {"q": "¿Qué mide el FPR de un detector?", "o": ["Las legítimas marcadas como sospechosas entre todas las legítimas", "Los ataques marcados como sospechosos entre todos los ataques", "Las legítimas marcadas como sospechosas entre todas las alertas"], "e": "FPR = FP / (FP + TN), y su denominador son las entradas legítimas. Los ataques detectados entre todos los ataques son el TPR."}, {"q": "¿Qué dice un AUROC alto de un detector?", "o": ["Que separa bien legítimas y ataques a lo largo de los umbrales", "Qué umbral concreto hay que usar al llevarlo a producción", "Que su FPR será bajo con cualquier volumen de entradas"], "e": "AUROC resume la separación considerando todos los umbrales. El umbral de producción se elige aparte, por ejemplo fijando un TPR del 95 % y midiendo el FPR que resulta."}, {"q": "El sistema bloquea las entradas que marca un detector. ¿Qué tiene que conseguir un ataque adaptativo para tener éxito?", "o": ["Provocar el error buscado sin que el detector bloquee la entrada", "Provocar el error buscado aunque el detector bloquee la entrada", "Evitar el detector aunque el clasificador siga acertando"], "e": "El éxito se mide en la decisión final del sistema, así que necesita las dos cosas a la vez. Si el detector bloquea la entrada, el error del clasificador no llega a tener efecto."}, {"q": "PGD deja de funcionar tras añadir una transformación que vuelve el gradiente poco informativo. ¿Qué comprobación aborda la sospecha de enmascaramiento de gradientes?", "o": ["Probar ataques alternativos y otros adaptados a toda la cadena", "Repetir el mismo ataque con la misma configuración e inicio", "Comprobar que la exactitud limpia sigue siendo alta"], "e": "Si otros métodos o la transferencia desde otro modelo siguen encontrando entradas adversarias, la robustez era falsa. Repetir el mismo ataque reproduce el mismo fallo de búsqueda."}, {"q": "¿Qué condición hace más probable que un conjunto de modelos (ensemble) aporte robustez?", "o": ["Que sus modelos no compartan los mismos errores relevantes", "Que repita el mismo modelo varias veces con los mismos pesos", "Que todos sus modelos se apoyen en las mismas señales"], "e": "La diversidad real dificulta que una sola perturbación engañe a todos. Si los modelos fallan igual, votar no corrige el error compartido."}, {"q": "¿Qué distingue un certificado de robustez de una búsqueda de ataques que no encuentra fallos?", "o": ["Garantiza que la clase no cambia en toda la región declarada", "Garantiza que no cambia en los candidatos que probó PGD", "Garantiza que la predicción original es la etiqueta correcta"], "e": "El certificado cubre toda perturbación con ‖δ‖_p ≤ ε bajo sus hipótesis, no solo las que se probaron. Garantiza invariancia y no acierto, así que conserva el error si la predicción original era incorrecta."}, {"q": "¿Qué busca Neural Cleanse al investigar una posible puerta trasera?", "o": ["Un patrón pequeño que fuerce de forma anómala una clase", "Grupos anómalos en las activaciones internas de las muestras", "Componentes poco usados para podarlos y reajustar el modelo"], "e": "Neural Cleanse intenta reconstruir el disparador, y un patrón anormalmente pequeño o eficaz es una sospecha. Los grupos de activaciones son activation clustering y la poda es fine-pruning."}, {"q": "Tras intentar quitar una puerta trasera con fine-pruning, ¿qué hay que medir antes de volver a producción?", "o": ["La exactitud limpia y si el disparador sigue funcionando", "Solo la exactitud limpia, sin probar el disparador", "Solo el disparador, sin medir la tarea ordinaria"], "e": "La poda puede reducir la puerta trasera sin eliminarla y también puede bajar la exactitud limpia. Por eso se mide la tarea ordinaria y, por separado, si el disparador todavía consigue su clase."}, {"q": "¿Qué garantiza por sí solo el recorte (clipping) de actualizaciones en aprendizaje federado?", "o": ["Que la norma de cada actualización no pasa del límite C", "Que cada actualización viene de un entrenamiento honesto", "Que una actualización pequeña no puede meter una backdoor"], "e": "El recorte limita el tamaño de cada Δθ_i. Una actualización maliciosa pequeña y bien diseñada respeta ese límite, y una honesta con datos no IID puede parecer atípica."}, {"q": "¿Qué diseño responde mejor a la idea de defensa en profundidad?", "o": ["Capas que cubren fallos distintos y responden si otra falla", "Varios detectores iguales que generan la misma alerta", "Un control por fase cuyas garantías pasan a las demás"], "e": "La defensa en profundidad combina controles complementarios con evidencias y respuesta. Varios detectores iguales comparten el mismo punto débil, y la garantía de una fase no se hereda en otra."}, {"q": "Un cambio δ = (0,1; −0,2; 0; 0,1) se mide con la norma L∞ y ε = 0,1. ¿Está dentro de Δ(x) = {δ ∣ ‖δ‖ₚ ≤ ε}?", "o": ["No, porque su mayor cambio, 0,2, pasa de ε", "Sí, porque la media de sus cambios no pasa de ε", "Sí, porque los cambios negativos no cuentan"], "e": "‖δ‖∞ es el mayor cambio en valor absoluto de un solo píxel, aquí 0,2. Como 0,2 > 0,1, no cumple ‖δ‖∞ ≤ ε; con ε = 0,2 sí estaría permitido."}, {"q": "Con FGSM, x_FGSM = clip_𝒳(x + ε sign(∇ₓℓ(f_θ(x), y))) y ε = 0,1. Un píxel vale 0,50 y la pendiente de la pérdida es positiva. ¿Cuánto vale después?", "o": ["0,60", "0,40", "0,53"], "e": "sign da +1 con pendiente positiva, así que el píxel sube exactamente ε: 0,50 + 0,1 = 0,60. El 0,53 sería un paso α = 0,03 de PGD."}, {"q": "En la fórmula de FGSM, ¿qué hace clip_𝒳?", "o": ["Recorta cada píxel para que quede entre 0 y 1", "Recorta el cambio total para que no pase de ε", "Recorta la norma de cada actualización hasta C"], "e": "clip_𝒳 mantiene la imagen válida: un píxel de 0,95 que pasaría a 1,05 se queda en 1. Devolver el cambio al límite ε es la proyección Π de PGD."}, {"q": "En PGD, xᵏ⁺¹ = Π_{x + Δ(x)}(xᵏ + α sign(rᵏ)). ¿Qué es α?", "o": ["El tamaño de cada uno de los K pasos", "El límite total del cambio permitido", "El peso de la pérdida adversaria"], "e": "PGD da K pasos pequeños de tamaño α y recalcula el gradiente rᵏ en cada uno. El límite total es ε y el peso de la pérdida adversaria es λ."}, {"q": "PGD con ε = 0,1 y α = 0,03 parte de un píxel de 0,50 con pendiente siempre positiva. ¿Cuánto vale tras el cuarto paso?", "o": ["0,60", "0,62", "0,53"], "e": "Los pasos dan 0,53, 0,56, 0,59 y 0,62. Como 0,62 pasa del límite 0,50 + 0,1 = 0,60, la proyección Π lo devuelve al borde, 0,60."}, {"q": "En L_total(θ) = (1 − λ) L_clean(θ) + λ L_adv(θ), con λ = 0,3, L_clean = 0,2 y L_adv = 1,0, ¿cuánto vale L_total?", "o": ["0,44", "0,76", "0,60"], "e": "L_total = 0,7 · 0,2 + 0,3 · 1,0 = 0,14 + 0,30 = 0,44. Si se cambian los pesos de sitio sale 0,76, y 0,6 es el resultado con λ = 0,5."}, {"q": "Un detector marca 90 de 100 ataques y lanza 50 falsas alarmas entre 1.000 correos legítimos. ¿Cuánto valen TPR = TP / (TP + FN) y FPR = FP / (FP + TN)?", "o": ["TPR 90 % y FPR 5 %", "TPR 64 % y FPR 5 %", "TPR 90 % y FPR 36 %"], "e": "TPR = 90 / 100 = 90 %, sobre todos los ataques. FPR = 50 / 1.000 = 5 %, sobre todos los legítimos. Dividir entre las 140 alertas da la precisión (64,3 %), no la TPR."}, {"q": "En el recorte Δθ̃ᵢ = Δθᵢ · min(1, C / ‖Δθᵢ‖₂) con C = 0,05, ¿en qué quedan un cambio de +0,90 y otro de +0,02?", "o": ["+0,05 y +0,02", "+0,05 y +0,05", "+0,045 y +0,001"], "e": "Para +0,90, min(1, 0,05 / 0,90) = 0,056 y queda en 0,05. Para +0,02, el cociente pasa de 1, así que min = 1 y no cambia: el recorte solo reduce, nunca agranda."}]};
+const ALL=D.preguntas.map(p=>[p.q,p.o,p.e]),N=Math.min(20,ALL.length);
+let Q=ALL.slice(0,N);
+const K=ALL[0][1].length;
+const app=document.getElementById('app');
+let mode=null,order=[],ans=[],cur=0;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+function start(m){mode=m;cur=0;Q=shuffle(ALL).slice(0,N);order=Q.map((q,i)=>({i,perm:shuffle([...Array(K).keys()])}));ans=Array(Q.length).fill(null);render()}
+function home(){
+  mode=null;
+  app.innerHTML=`<div class="eyebrow">SIAC · Parcial 2 · <a href="../index.html">índice</a></div><h1>Test · ${D.titulo}</h1>
+  <p class="lede">${N} preguntas al azar de las ${ALL.length} sobre ${D.sobre}; cada vez salen otras. Cada una tiene ${K} opciones y solo una es correcta, como en el examen.</p>
+  <div class="modes"><button class="mode" id="m1"><b>Estudiar</b><span>Al pulsar una opción se corrige al momento y sale la explicación.</span></button>
+  <button class="mode" id="m2"><b>Examen</b><span>Sin pistas. La nota y las explicaciones salen al final.</span></button></div>
+  <p class="keys"><kbd>1</kbd>–<kbd>${K}</kbd> responder · <kbd>Enter</kbd> o <kbd>→</kbd> siguiente · <kbd>←</kbd> anterior · <kbd>F</kbd> pantalla completa</p>`;
+  document.getElementById('m1').onclick=()=>start('estudiar');
+  document.getElementById('m2').onclick=()=>start('examen');
+}
+function render(){
+  const o=order[cur],q=Q[o.i],a=ans[cur],done=mode==='estudiar'&&a!==null;
+  const opts=o.perm.map((p,k)=>{
+    let c='opt';
+    if(done){if(p===0)c+=' ok';else if(a===k)c+=' ko'}
+    else if(a===k)c+=' sel';
+    return `<button class="${c}" data-k="${k}"><span class="k">${k+1}</span><span>${q[1][p]}</span></button>`}).join('');
+  const answered=ans.filter(x=>x!==null).length,last=cur===Q.length-1;
+  const good=done&&o.perm[a]===0;
+  app.innerHTML=`<div class="top"><div class="eyebrow">${mode==='estudiar'?'Estudiar':'Examen'} · ${D.titulo}</div><div class="small">${cur+1} / ${Q.length}${mode==='examen'?` · ${answered} respondidas`:''}</div></div>
+   <div class="bar"><i style="width:${(cur+1)/Q.length*100}%"></i></div>
+   <div class="qwrap"><p class="q">${q[0]}</p><div class="opts">${opts}</div>
+   ${done?`<div class="exp${good?'':' bad'}"><b class="l">${good?'Correcto':'No es esa'}</b>${q[2]}</div>`:''}</div>
+   <div class="nav${done&&last?' show':''}"><button class="btn" id="prev" ${cur===0?'disabled':''}>← Anterior</button><button class="btn" id="exit">Salir</button><button class="btn pri" id="go">${last?(mode==='estudiar'?'Ver resultado':'Terminar'):'Siguiente →'}</button></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  document.getElementById('prev').onclick=()=>move(-1);
+  document.getElementById('go').onclick=next;
+  document.getElementById('exit').onclick=home;
+}
+function pick(k){if(k>=K)return;if(mode==='estudiar'&&ans[cur]!==null)return;ans[cur]=k;render()}
+function move(d){const n=cur+d;if(n<0||n>=Q.length)return;cur=n;render()}
+function next(){if(cur===Q.length-1)return result();move(1)}
+function result(){
+  const ok=order.map((o,i)=>ans[i]!==null&&o.perm[ans[i]]===0);
+  const n=ok.filter(Boolean).length,f=ans.filter((a,i)=>a!==null&&!ok[i]).length,blank=ans.filter(a=>a===null).length;
+  const fails=order.map((o,i)=>({o,i})).filter(x=>!ok[x.i]);
+  const pen=Math.max(0,n-f/(K-1))/Q.length*10;
+  app.innerHTML=`<div class="res"><div class="eyebrow">Resultado · ${mode==='estudiar'?'Estudiar':'Examen'} · ${D.titulo}</div>
+   <div class="score">${n} / ${Q.length}</div>
+   <p class="small">${f} fallos y ${blank} en blanco. Nota sobre 10 sin penalizar: ${(n/Q.length*10).toFixed(1).replace('.',',')}. Si cada fallo resta ${K===3?'media':'1/'+(K-1)} pregunta: ${pen.toFixed(1).replace('.',',')} (el aviso del examen no dice cuánto resta; en blanco no resta).</p>
+   ${fails.length?`<div class="rev">${fails.map(({o,i})=>{const q=Q[o.i];return `<div class="it"><span class="tag">${ans[i]===null?'Sin responder':'Fallada'}</span>${q[0]}<p><b style="color:var(--ink)">Correcta:</b> ${q[1][0]}. ${q[2]}</p></div>`}).join('')}</div>`:'<p class="lede" style="margin-top:20px">Todas bien.</p>'}
+   <div class="resnav"><button class="btn" id="h">Volver al inicio</button><button class="btn pri" id="r">Repetir en modo ${mode==='estudiar'?'Examen':'Estudiar'}</button></div></div>`;
+  const m=mode;mode='fin';scrollTo(0,0);
+  document.getElementById('h').onclick=home;
+  document.getElementById('r').onclick=()=>start(m==='estudiar'?'examen':'estudiar');
+}
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='f'||e.key==='F'){fs();return}
+  if(mode===null){if(e.key==='1')start('estudiar');if(e.key==='2')start('examen');return}
+  if(mode==='fin'){if(e.key==='Enter')home();return}
+  if(/^[1-9]$/.test(e.key)){pick(+e.key-1);return}
+  if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next();return}
+  if(e.key==='ArrowLeft'){move(-1);return}
+});
+let mvT;addEventListener('mousemove',()=>{document.body.classList.add('mv');clearTimeout(mvT);mvT=setTimeout(()=>document.body.classList.remove('mv'),1500)});
+addEventListener('dblclick',e=>{if(!e.target.closest('button'))fs()});
+home();
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIAC · Test Práctica 5</title>
+<style>
+:root{ --bg:#fbf8f0; --paper:#fffdf8; --ink:#1b2240; --mute:#6a6e84; --accent:#3d57d6; --soft:#dfe5fb; --line:rgba(27,34,64,.14);
+  --ok:#2f7d4f; --okbg:#e3f1e8; --ko:#b8432f; --kobg:#f6e1dc;
+  --serif:"Charter","Bitstream Charter","Iowan Old Style",Georgia,serif; --sans:"Inter","SF Pro Text",system-ui,-apple-system,sans-serif }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg)}
+body{font-family:var(--serif);color:var(--ink)}
+#app{min-height:100vh;display:flex;flex-direction:column;padding:clamp(20px,3.2vw,48px) clamp(20px,6vw,110px)}
+.eyebrow{font:600 clamp(11px,.9vw,14px)/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.eyebrow a{color:inherit}
+h1{font-weight:400;font-size:clamp(34px,4.2vw,64px);line-height:1.08;margin:18px 0 16px;letter-spacing:-.01em}
+.lede{font-size:clamp(18px,1.6vw,24px);line-height:1.5;color:var(--mute);margin-bottom:34px;max-width:60ch}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:1000px}
+.mode{text-align:left;font-family:var(--serif);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px;cursor:pointer}
+.mode:hover,.mode:focus{border-color:var(--accent);outline:none}
+.mode b{display:block;font-weight:400;font-size:clamp(22px,1.9vw,30px);margin-bottom:8px}
+.mode span{font:400 clamp(14px,1.1vw,17px)/1.5 var(--sans);color:var(--mute)}
+.keys{font:400 clamp(13px,1vw,15px)/1.7 var(--sans);color:var(--mute);margin-top:28px}
+kbd{font:600 .85em/1 var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 6px;background:var(--paper);color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.small{font:500 clamp(13px,1vw,15px)/1.4 var(--sans);color:var(--mute)}
+.bar{height:4px;background:var(--line);border-radius:2px;margin:16px 0 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qwrap{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:1250px;width:100%;margin:0 auto;padding:clamp(18px,3vh,40px) 0}
+.q{font-size:clamp(24px,2.5vw,40px);line-height:1.3;margin-bottom:clamp(20px,3.4vh,38px)}
+.opts{display:flex;flex-direction:column;gap:clamp(10px,1.6vh,16px)}
+.opt{display:flex;gap:18px;align-items:flex-start;text-align:left;font:400 clamp(18px,1.6vw,26px)/1.42 var(--serif);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:clamp(14px,1.8vh,20px) 22px;cursor:pointer}
+.opt:hover{border-color:rgba(61,87,214,.5)}
+.opt .k{flex:none;font:600 clamp(13px,1vw,16px)/1 var(--sans);width:1.9em;height:1.9em;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mute);margin-top:.1em}
+.opt.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.opt.sel .k{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.ko{background:var(--kobg);border-color:var(--ko)}
+.opt.ko .k{background:var(--ko);border-color:var(--ko);color:#fff}
+.exp{margin-top:clamp(16px,2.6vh,26px);border-left:4px solid var(--ok);padding:6px 0 6px 18px;font-size:clamp(17px,1.4vw,22px);line-height:1.5}
+.exp.bad{border-color:var(--ko)}
+.exp b.l{font:600 clamp(11px,.9vw,13px)/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ok);display:block;margin-bottom:8px}
+.exp.bad b.l{color:var(--ko)}
+.nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;opacity:0;transition:opacity .3s;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px}
+body.mv .nav,.nav:hover,.nav.show{opacity:1}
+.btn{font:600 14px/1 var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:11px 17px;cursor:pointer}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.res{max-width:1100px;width:100%;margin:0 auto}
+.score{font-size:clamp(56px,7vw,110px);font-weight:400;line-height:1;margin:22px 0 10px}
+.rev{margin-top:30px;border-top:1px solid var(--line)}
+.rev .it{padding:18px 0;border-bottom:1px solid var(--line);font-size:clamp(16px,1.3vw,20px);line-height:1.5}
+.rev .it .tag{font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ko);margin-bottom:8px;display:block}
+.rev .it p{margin-top:6px;color:var(--mute);font-size:.92em}
+.resnav{display:flex;gap:12px;margin-top:30px}
+@media (max-width:700px){.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const D={"id": "p05", "titulo": "Práctica 5", "sobre": "sesgo y equidad en el dataset Adult: proxies, métricas, teorema de Kleinberg y mitigaciones", "preguntas": [{"q": "Un banco borra la raza de sus datos pero mantiene el código postal, el nivel educativo y la zona de residencia. ¿Puede seguir discriminando?", "o": ["Sí, porque esas variables pueden actuar como proxies de la raza", "No, porque el modelo ya no recibe la raza como entrada", "Solo si el modelo está sobreajustado al entrenamiento"], "e": "Una variable proxy parece neutra pero deja deducir el atributo protegido. Si una minoría vive concentrada en ciertos barrios con más rechazos históricos, el modelo penaliza esos códigos postales sin ver la raza, y eso es discriminación indirecta."}, {"q": "¿Qué es una variable proxy?", "o": ["Una variable en apariencia neutra que deja deducir un atributo protegido", "Un atributo protegido que la ley obliga a borrar de los datos", "Una variable que sustituye a la etiqueta cuando esta no se conoce"], "e": "El código postal respecto a la raza o los años de experiencia respecto a la edad son proxies. El atributo protegido es el propio rasgo (sexo, raza, edad) y la etiqueta es lo que se predice."}, {"q": "¿Cuál de estas técnicas sirve para detectar variables proxy en una auditoría?", "o": ["Medir la información mutua entre cada variable y el atributo protegido", "Subir el umbral de decisión del grupo más favorecido", "Entrenar el modelo con más épocas y parada temprana"], "e": "Correlaciones, información mutua, valores SHAP, análisis por subgrupos y quitar variables una a una sirven para encontrar proxies. Cambiar umbrales es una mitigación, no una forma de detectarlos."}, {"q": "¿Qué idea de equidad proponen Dwork et al. (2012)?", "o": ["Que dos personas parecidas para la tarea reciban un trato parecido", "Que los dos grupos reciban decisiones favorables en igual proporción", "Que una predicción positiva sea igual de fiable en los dos grupos"], "e": "Es la equidad individual, que fijan con una métrica de similitud entre personas. Igualar proporciones entre grupos es la paridad demográfica, y la fiabilidad del positivo es la paridad predictiva."}, {"q": "¿Qué critican Dwork et al. de la paridad estadística entre grupos?", "o": ["Que se puede cumplir aceptando a los peores candidatos del grupo protegido", "Que no se puede calcular sin conocer las etiquetas reales de cada persona", "Que exige que el modelo acierte siempre en los dos grupos"], "e": "Igualar la proporción de aceptados entre grupos no impide tratar mal a individuos concretos, por ejemplo aceptando al azar dentro de un grupo para cuadrar la cifra. La paridad estadística sí se calcula sin etiquetas."}, {"q": "Según Barocas y Selbst (2016), ¿cómo puede discriminar un sistema de minería de datos?", "o": ["Sin intención, por el objetivo elegido, etiquetas heredadas o proxies", "Solo si el atributo protegido aparece como variable de entrada", "Solo si quien lo diseña pretende perjudicar a un grupo concreto"], "e": "El artículo explica la discriminación no intencionada desde el derecho de EE. UU. Influyen la definición del objetivo, las etiquetas sacadas de decisiones sesgadas, los grupos poco representados y los proxies, y la ley casi no cubre estos casos."}, {"q": "¿Qué igualdad exige la paridad demográfica?", "o": ["P(Ŷ = 1 | A = 0) = P(Ŷ = 1 | A = 1)", "P(Ŷ = 1 | Y = 1, A = 0) = P(Ŷ = 1 | Y = 1, A = 1)", "P(Y = 1 | Ŷ = 1, A = 0) = P(Y = 1 | Ŷ = 1, A = 1)"], "e": "La paridad demográfica solo compara la tasa de predicciones favorables de cada grupo. La segunda fórmula es la igualdad de oportunidades (TPR) y la tercera la paridad predictiva (PPV)."}, {"q": "Distintos grupos reciben predicciones positivas en proporciones diferentes. ¿Qué criterio exigiría igualarlas, independientemente de las etiquetas reales?", "o": ["Demographic Parity, que exige la misma proporción de predicciones positivas entre grupos", "Predictive Parity, que exige la misma precisión de las predicciones positivas entre grupos", "Equalized Odds, que exige las mismas tasas de verdaderos y falsos positivos entre grupos"], "e": "“Independientemente de las etiquetas reales” es la pista, porque solo la paridad demográfica no mira la etiqueta. Predictive Parity compara el PPV y Equalized Odds compara TPR y FPR, y las dos necesitan Y."}, {"q": "¿Qué tasa iguala entre grupos la igualdad de oportunidades?", "o": ["La tasa de verdaderos positivos (TPR)", "La tasa de predicciones positivas", "El valor predictivo positivo (PPV)"], "e": "La igualdad de oportunidades mira solo a quienes merecen el resultado (Y = 1) y pide que lo reciban en igual proporción. La tasa de predicciones positivas es la paridad demográfica y el PPV, la paridad predictiva."}, {"q": "¿Qué añaden las probabilidades igualadas (equalized odds) a la igualdad de oportunidades?", "o": ["La misma tasa de falsos positivos en los dos grupos", "El mismo valor predictivo positivo en los dos grupos", "La misma tasa de predicciones positivas en los dos grupos"], "e": "Las probabilidades igualadas piden la misma TPR y además la misma FPR en los dos grupos, así que son más exigentes que la igualdad de oportunidades."}, {"q": "Para cumplir la paridad predictiva (Predictive Parity), ¿qué condición debe darse?", "o": ["La precisión de las predicciones positivas debe ser igual en todos los grupos", "La proporción de clasificados como positivos debe ser igual en todos los grupos", "La proporción de verdaderos positivos entre los Y = 1 debe ser igual en todos los grupos"], "e": "Paridad predictiva es el mismo PPV, la parte de los marcados como positivos que lo son de verdad. Igualar la proporción de positivos es la paridad demográfica, e igualar la TPR, la igualdad de oportunidades."}, {"q": "¿Qué limitación tiene la paridad predictiva?", "o": ["Puede convivir con tasas de error muy distintas entre grupos", "Necesita que los grupos tengan la misma tasa base", "Se calcula sin saber quién es positivo de verdad"], "e": "Pedir que un positivo signifique lo mismo en los dos grupos deja libres la TPR y la FPR. Calcularse sin etiquetas es propio de la paridad demográfica."}, {"q": "Según Kleinberg, Mullainathan y Raghavan, ¿cuándo se cumplen a la vez la calibración por grupo y el equilibrio de las clases positiva y negativa?", "o": ["Solo si el modelo acierta siempre o las tasas base son iguales", "Solo si se elimina el atributo protegido de las entradas", "Solo si los dos grupos tienen el mismo número de personas"], "e": "Las dos únicas salidas del teorema son una predicción perfecta o tasas base iguales. Quitar el atributo protegido no cambia las tasas base, y el tamaño de los grupos no entra en el teorema."}, {"q": "En el teorema de Kleinberg, ¿qué pide el equilibrio de la clase positiva?", "o": ["La misma puntuación media para los Y = 1 de los dos grupos", "La misma fracción de positivos entre quienes reciben puntuación p", "La misma proporción de Y = 1 en los dos grupos"], "e": "El equilibrio de la clase positiva compara la puntuación media de quienes de verdad son positivos. La segunda opción es la calibración y la tercera describe tasas base iguales."}, {"q": "¿Qué implica en la práctica el teorema de Kleinberg?", "o": ["Hay que elegir el criterio según el error que más daño hace y documentarlo", "Un modelo con más capacidad acaba cumpliendo los tres criterios a la vez", "Basta con quitar el atributo protegido para cumplir los tres criterios"], "e": "Como las tasas base casi nunca coinciden y ningún modelo es perfecto, no hay un modelo justo en todos los sentidos. Un modelo más grande no cambia las tasas base de los datos."}, {"q": "Se quiere reducir el sesgo antes de ajustar el clasificador, sin cambiar la arquitectura ni la función de pérdida. ¿Qué estrategia es de preprocesamiento?", "o": ["Reponderar las muestras o transformar la distribución de los datos antes de entrenar", "Añadir a la pérdida un término que penalice las diferencias de equidad al entrenar", "Modificar los umbrales de decisión de cada grupo después de obtener las predicciones"], "e": "El preprocesamiento actúa sobre los datos antes de entrenar, como reweighing. La penalización en la pérdida es in-processing y los umbrales por grupo son post-processing."}, {"q": "¿Qué tipo de mitigación son los umbrales de decisión distintos para cada grupo?", "o": ["Post-processing, porque actúan sobre las salidas ya calculadas", "In-processing, porque cambian la pérdida durante el entrenamiento", "Preprocesamiento, porque cambian los pesos de los ejemplos"], "e": "Los umbrales por grupo no tocan ni los datos ni el entrenamiento, solo la decisión final. Cambiar la pérdida es la penalización y cambiar pesos es reweighing."}, {"q": "¿Qué peso da reweighing a cada combinación de sexo A y etiqueta Y?", "o": ["P(A) · P(Y) / P(A, Y)", "P(A, Y) / (P(A) · P(Y))", "P(Y | A) / P(Y)"], "e": "El peso compara lo que habría si grupo y etiqueta fueran independientes con lo que hay. Las combinaciones más escasas de lo esperado pesan más de 1."}, {"q": "¿Qué condición aparece en la igualdad de oportunidades, P(Ŷ = 1 | Y = 1, A), que no está en la paridad demográfica?", "o": ["Y = 1: solo cuentan quienes superan el límite de verdad", "Ŷ = 1: solo cuentan las personas a las que la red dice sí", "A = 1: solo cuentan las mujeres del conjunto de datos"], "e": "La paridad demográfica compara P(Ŷ = 1 | A) sin mirar la etiqueta real. La igualdad de oportunidades se limita a Y = 1, así que compara la TPR."}, {"q": "En la paridad predictiva, PPV = P(Y = 1 | Ŷ = 1, A). ¿Qué va en el denominador?", "o": ["Todos los síes de la red dentro del grupo", "Todas las personas del grupo que superan el límite", "Todas las personas del grupo, sin filtrar"], "e": "Se parte de Ŷ = 1 y se cuenta cuántos tienen Y = 1. El denominador son todos los síes del modelo dentro del grupo."}, {"q": "¿Qué técnica proponen Kamiran y Calders?", "o": ["Reponderar cada ficha antes de entrenar según su grupo y etiqueta", "Fijar un umbral distinto para cada grupo después de entrenar", "Añadir una penalización de equidad al error durante el entrenamiento"], "e": "Su reweighing es preprocesamiento: da a cada combinación el peso P(A) · P(Y) / P(A, Y) sin cambiar datos ni etiquetas."}, {"q": "En la equidad individual, D(f(x), f(x′)) ≤ L · d(x, x′), ¿qué pasa si L sube?", "o": ["La condición se relaja y dos casos parecidos pueden recibir resultados más distintos", "La condición se endurece y dos casos parecidos tienen que recibir el mismo resultado", "La condición pasa a comparar grupos en lugar de comparar pares de personas"], "e": "L es el tope de cuánto puede cambiar el resultado por cada unidad de distancia entre solicitudes. Con L mayor, se admiten diferencias mayores."}, {"q": "Con la reponderación de Kamiran y Calders, una combinación de grupo y etiqueta aparece menos de lo esperado si fueran independientes. ¿Qué peso recibe?", "o": ["Mayor que 1, para que cuente más al entrenar", "Menor que 1, para que cuente menos al entrenar", "Exactamente 0, para que salga del entrenamiento"], "e": "El peso es lo esperado entre lo observado, P(A) · P(Y) / P(A, Y). Si lo observado es menor que lo esperado, el cociente pasa de 1."}, {"q": "Si en los datos el atributo protegido y la etiqueta son independientes, ¿qué pesos da la reponderación?", "o": ["Todos valen 1, porque lo observado coincide con lo esperado", "Todos valen 0, porque no hay ningún sesgo que haya que corregir", "Valen más para el grupo menor, porque tiene menos personas"], "e": "Con independencia, P(A, Y) = P(A) · P(Y), así que cada cociente vale 1 y ningún ejemplo cambia de peso."}, {"q": "En la penalización de equidad, mínθ [ℒtask + λ · Φfair], ¿qué pasa al subir λ?", "o": ["Pesa más reducir la brecha entre grupos, normalmente a costa de acertar algo menos", "Pesa más acertar la tarea, normalmente a costa de una brecha mayor entre grupos", "Se cambian los umbrales de cada grupo después de entrenar el modelo"], "e": "λ controla el compromiso entre tarea y equidad. Con λ = 0 la equidad no cuenta, y cuanto mayor es, más cuesta cada punto de brecha. Es una mitigación in-processing."}, {"q": "Las mujeres y los hombres de un conjunto reciben predicciones positivas en proporciones distintas. ¿Prueba eso por sí solo un sesgo?", "o": ["No, porque puede deberse a tasas base distintas y hay que decidir qué se compara", "Sí, porque cualquier diferencia de tasas de selección es discriminación directa", "Sí, siempre que el atributo protegido se haya usado como variable de entrada"], "e": "La tasa de selección no mira las etiquetas reales. Para hablar de sesgo hay que elegir el criterio: tasas de selección, de error o de precisión."}, {"q": "¿Por qué se usa la V de Cramér en vez de la correlación de Pearson para medir si una variable como la ocupación es un proxy?", "o": ["Porque mide la relación entre categorías sin suponer ningún orden", "Porque da siempre valores mayores y detecta más proxies que Pearson", "Porque no necesita conocer el atributo protegido de cada persona"], "e": "Pearson ordenaría las ocupaciones por su código, un orden sin sentido. La V de Cramér trata la variable como categorías."}, {"q": "¿Qué pide la calibración por grupo?", "o": ["Que entre quienes reciben la misma puntuación, la proporción real de positivos sea igual en cada grupo", "Que la puntuación media de quienes son positivos de verdad sea la misma en los dos grupos", "Que los dos grupos reciban la misma proporción de puntuaciones por encima del umbral"], "e": "La puntuación debe decir la verdad dentro de cada grupo: una mujer y un hombre con la misma p tienen la misma probabilidad real de ser positivos."}, {"q": "En un sistema de créditos, el error que más daño hace es negar el crédito a quien sí lo merece. ¿Qué criterio conviene igualar?", "o": ["La igualdad de oportunidades, que iguala la TPR entre grupos", "La paridad predictiva, que iguala el PPV entre los grupos", "La paridad demográfica, que iguala la tasa de selección"], "e": "Negar el crédito a quien lo merece es un falso negativo. Igualar la TPR hace que los dos grupos tengan la misma tasa de falsos negativos."}, {"q": "¿Qué valores de la SPD y del DI indican igualdad entre grupos?", "o": ["SPD igual a 0 y DI igual a 1", "SPD igual a 1 y DI igual a 0", "SPD igual a 0 y DI igual a 0"], "e": "La SPD es una resta de tasas de selección, así que con igualdad vale 0. El DI es un cociente, así que con igualdad vale 1."}]};
+const ALL=D.preguntas.map(p=>[p.q,p.o,p.e]),N=Math.min(20,ALL.length);
+let Q=ALL.slice(0,N);
+const K=ALL[0][1].length;
+const app=document.getElementById('app');
+let mode=null,order=[],ans=[],cur=0;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+function start(m){mode=m;cur=0;Q=shuffle(ALL).slice(0,N);order=Q.map((q,i)=>({i,perm:shuffle([...Array(K).keys()])}));ans=Array(Q.length).fill(null);render()}
+function home(){
+  mode=null;
+  app.innerHTML=`<div class="eyebrow">SIAC · Parcial 2 · <a href="../index.html">índice</a></div><h1>Test · ${D.titulo}</h1>
+  <p class="lede">${N} preguntas al azar de las ${ALL.length} sobre ${D.sobre}; cada vez salen otras. Cada una tiene ${K} opciones y solo una es correcta, como en el examen.</p>
+  <div class="modes"><button class="mode" id="m1"><b>Estudiar</b><span>Al pulsar una opción se corrige al momento y sale la explicación.</span></button>
+  <button class="mode" id="m2"><b>Examen</b><span>Sin pistas. La nota y las explicaciones salen al final.</span></button></div>
+  <p class="keys"><kbd>1</kbd>–<kbd>${K}</kbd> responder · <kbd>Enter</kbd> o <kbd>→</kbd> siguiente · <kbd>←</kbd> anterior · <kbd>F</kbd> pantalla completa</p>`;
+  document.getElementById('m1').onclick=()=>start('estudiar');
+  document.getElementById('m2').onclick=()=>start('examen');
+}
+function render(){
+  const o=order[cur],q=Q[o.i],a=ans[cur],done=mode==='estudiar'&&a!==null;
+  const opts=o.perm.map((p,k)=>{
+    let c='opt';
+    if(done){if(p===0)c+=' ok';else if(a===k)c+=' ko'}
+    else if(a===k)c+=' sel';
+    return `<button class="${c}" data-k="${k}"><span class="k">${k+1}</span><span>${q[1][p]}</span></button>`}).join('');
+  const answered=ans.filter(x=>x!==null).length,last=cur===Q.length-1;
+  const good=done&&o.perm[a]===0;
+  app.innerHTML=`<div class="top"><div class="eyebrow">${mode==='estudiar'?'Estudiar':'Examen'} · ${D.titulo}</div><div class="small">${cur+1} / ${Q.length}${mode==='examen'?` · ${answered} respondidas`:''}</div></div>
+   <div class="bar"><i style="width:${(cur+1)/Q.length*100}%"></i></div>
+   <div class="qwrap"><p class="q">${q[0]}</p><div class="opts">${opts}</div>
+   ${done?`<div class="exp${good?'':' bad'}"><b class="l">${good?'Correcto':'No es esa'}</b>${q[2]}</div>`:''}</div>
+   <div class="nav${done&&last?' show':''}"><button class="btn" id="prev" ${cur===0?'disabled':''}>← Anterior</button><button class="btn" id="exit">Salir</button><button class="btn pri" id="go">${last?(mode==='estudiar'?'Ver resultado':'Terminar'):'Siguiente →'}</button></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  document.getElementById('prev').onclick=()=>move(-1);
+  document.getElementById('go').onclick=next;
+  document.getElementById('exit').onclick=home;
+}
+function pick(k){if(k>=K)return;if(mode==='estudiar'&&ans[cur]!==null)return;ans[cur]=k;render()}
+function move(d){const n=cur+d;if(n<0||n>=Q.length)return;cur=n;render()}
+function next(){if(cur===Q.length-1)return result();move(1)}
+function result(){
+  const ok=order.map((o,i)=>ans[i]!==null&&o.perm[ans[i]]===0);
+  const n=ok.filter(Boolean).length,f=ans.filter((a,i)=>a!==null&&!ok[i]).length,blank=ans.filter(a=>a===null).length;
+  const fails=order.map((o,i)=>({o,i})).filter(x=>!ok[x.i]);
+  const pen=Math.max(0,n-f/(K-1))/Q.length*10;
+  app.innerHTML=`<div class="res"><div class="eyebrow">Resultado · ${mode==='estudiar'?'Estudiar':'Examen'} · ${D.titulo}</div>
+   <div class="score">${n} / ${Q.length}</div>
+   <p class="small">${f} fallos y ${blank} en blanco. Nota sobre 10 sin penalizar: ${(n/Q.length*10).toFixed(1).replace('.',',')}. Si cada fallo resta ${K===3?'media':'1/'+(K-1)} pregunta: ${pen.toFixed(1).replace('.',',')} (el aviso del examen no dice cuánto resta; en blanco no resta).</p>
+   ${fails.length?`<div class="rev">${fails.map(({o,i})=>{const q=Q[o.i];return `<div class="it"><span class="tag">${ans[i]===null?'Sin responder':'Fallada'}</span>${q[0]}<p><b style="color:var(--ink)">Correcta:</b> ${q[1][0]}. ${q[2]}</p></div>`}).join('')}</div>`:'<p class="lede" style="margin-top:20px">Todas bien.</p>'}
+   <div class="resnav"><button class="btn" id="h">Volver al inicio</button><button class="btn pri" id="r">Repetir en modo ${mode==='estudiar'?'Examen':'Estudiar'}</button></div></div>`;
+  const m=mode;mode='fin';scrollTo(0,0);
+  document.getElementById('h').onclick=home;
+  document.getElementById('r').onclick=()=>start(m==='estudiar'?'examen':'estudiar');
+}
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='f'||e.key==='F'){fs();return}
+  if(mode===null){if(e.key==='1')start('estudiar');if(e.key==='2')start('examen');return}
+  if(mode==='fin'){if(e.key==='Enter')home();return}
+  if(/^[1-9]$/.test(e.key)){pick(+e.key-1);return}
+  if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next();return}
+  if(e.key==='ArrowLeft'){move(-1);return}
+});
+let mvT;addEventListener('mousemove',()=>{document.body.classList.add('mv');clearTimeout(mvT);mvT=setTimeout(()=>document.body.classList.remove('mv'),1500)});
+addEventListener('dblclick',e=>{if(!e.target.closest('button'))fs()});
+home();
+</script>
+</body>
+</html>

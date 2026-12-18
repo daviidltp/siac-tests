@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIAC · Test Práctica 4</title>
+<style>
+:root{ --bg:#fbf8f0; --paper:#fffdf8; --ink:#1b2240; --mute:#6a6e84; --accent:#3d57d6; --soft:#dfe5fb; --line:rgba(27,34,64,.14);
+  --ok:#2f7d4f; --okbg:#e3f1e8; --ko:#b8432f; --kobg:#f6e1dc;
+  --serif:"Charter","Bitstream Charter","Iowan Old Style",Georgia,serif; --sans:"Inter","SF Pro Text",system-ui,-apple-system,sans-serif }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg)}
+body{font-family:var(--serif);color:var(--ink)}
+#app{min-height:100vh;display:flex;flex-direction:column;padding:clamp(20px,3.2vw,48px) clamp(20px,6vw,110px)}
+.eyebrow{font:600 clamp(11px,.9vw,14px)/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.eyebrow a{color:inherit}
+h1{font-weight:400;font-size:clamp(34px,4.2vw,64px);line-height:1.08;margin:18px 0 16px;letter-spacing:-.01em}
+.lede{font-size:clamp(18px,1.6vw,24px);line-height:1.5;color:var(--mute);margin-bottom:34px;max-width:60ch}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:1000px}
+.mode{text-align:left;font-family:var(--serif);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px;cursor:pointer}
+.mode:hover,.mode:focus{border-color:var(--accent);outline:none}
+.mode b{display:block;font-weight:400;font-size:clamp(22px,1.9vw,30px);margin-bottom:8px}
+.mode span{font:400 clamp(14px,1.1vw,17px)/1.5 var(--sans);color:var(--mute)}
+.keys{font:400 clamp(13px,1vw,15px)/1.7 var(--sans);color:var(--mute);margin-top:28px}
+kbd{font:600 .85em/1 var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 6px;background:var(--paper);color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.small{font:500 clamp(13px,1vw,15px)/1.4 var(--sans);color:var(--mute)}
+.bar{height:4px;background:var(--line);border-radius:2px;margin:16px 0 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qwrap{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:1250px;width:100%;margin:0 auto;padding:clamp(18px,3vh,40px) 0}
+.q{font-size:clamp(24px,2.5vw,40px);line-height:1.3;margin-bottom:clamp(20px,3.4vh,38px)}
+.opts{display:flex;flex-direction:column;gap:clamp(10px,1.6vh,16px)}
+.opt{display:flex;gap:18px;align-items:flex-start;text-align:left;font:400 clamp(18px,1.6vw,26px)/1.42 var(--serif);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:clamp(14px,1.8vh,20px) 22px;cursor:pointer}
+.opt:hover{border-color:rgba(61,87,214,.5)}
+.opt .k{flex:none;font:600 clamp(13px,1vw,16px)/1 var(--sans);width:1.9em;height:1.9em;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mute);margin-top:.1em}
+.opt.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.opt.sel .k{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.ko{background:var(--kobg);border-color:var(--ko)}
+.opt.ko .k{background:var(--ko);border-color:var(--ko);color:#fff}
+.exp{margin-top:clamp(16px,2.6vh,26px);border-left:4px solid var(--ok);padding:6px 0 6px 18px;font-size:clamp(17px,1.4vw,22px);line-height:1.5}
+.exp.bad{border-color:var(--ko)}
+.exp b.l{font:600 clamp(11px,.9vw,13px)/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ok);display:block;margin-bottom:8px}
+.exp.bad b.l{color:var(--ko)}
+.nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;opacity:0;transition:opacity .3s;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px}
+body.mv .nav,.nav:hover,.nav.show{opacity:1}
+.btn{font:600 14px/1 var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:11px 17px;cursor:pointer}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.res{max-width:1100px;width:100%;margin:0 auto}
+.score{font-size:clamp(56px,7vw,110px);font-weight:400;line-height:1;margin:22px 0 10px}
+.rev{margin-top:30px;border-top:1px solid var(--line)}
+.rev .it{padding:18px 0;border-bottom:1px solid var(--line);font-size:clamp(16px,1.3vw,20px);line-height:1.5}
+.rev .it .tag{font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ko);margin-bottom:8px;display:block}
+.rev .it p{margin-top:6px;color:var(--mute);font-size:.92em}
+.resnav{display:flex;gap:12px;margin-top:30px}
+@media (max-width:700px){.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const D={"id": "p04", "titulo": "Práctica 4", "sobre": "inferencia de pertenencia (umbral, modelos sombra, factores) y robo de modelos", "preguntas": [{"q": "¿Qué intenta averiguar un ataque de inferencia de pertenencia (MIA, Membership Inference Attack)?", "o": ["Si un registro concreto se usó para entrenar el modelo", "Qué pesos tiene el modelo para poder copiarlo entero", "Qué patrón activa una puerta trasera escondida en él"], "e": "El MIA pregunta si un registro estaba en el entrenamiento. Copiar el comportamiento del modelo es el objetivo del robo de modelos, y el patrón que activa una puerta trasera es el trigger."}, {"q": "En un robo de modelos (model stealing), ¿qué hace el atacante con las respuestas de la API?", "o": ["Entrena un modelo sustituto que reproduce las predicciones del original", "Recupera los pesos exactos y el conjunto de entrenamiento del original", "Las guarda en bruto, sin entrenar nada, para revender su contenido"], "e": "La copia aprende de las respuestas, aunque no recupere los pesos ni los datos privados. Guardar respuestas sin aprender un modelo no es model stealing por sí solo."}, {"q": "Un modelo de riesgo de impago se entrena con las solicitudes de un programa de ayuda económica. ¿Qué revela saber que una persona es miembro?", "o": ["Que esa persona había solicitado la ayuda económica", "Los ingresos exactos que había declarado esa persona", "Los pesos del modelo de riesgo de impago completo"], "e": "Ser miembro solo dice que su solicitud estaba en el entrenamiento, es decir, que pidió la ayuda. Para deducir lo que ponía harían falta más datos."}, {"q": "¿Cómo se relaciona un MIA con la reidentificación?", "o": ["Ayuda a unir un registro sin nombre con una persona concreta usando datos externos", "Recupera el nombre de cada persona del entrenamiento leyendo los pesos del modelo", "Copia el modelo completo para obtener la lista de personas del entrenamiento"], "e": "La reidentificación vincula un registro anónimo con alguien concreto, por ejemplo por una combinación rara de edad, municipio y profesión, y el MIA aporta evidencia de que ese registro se usó para entrenar."}, {"q": "En la inferencia de atributos ligada a un MIA, ¿qué hace el atacante?", "o": ["Prueba varios valores de un dato desconocido y compara sus señales de pertenencia", "Pregunta a la API por el dato desconocido y esta lo devuelve en la respuesta", "Entrena un modelo sustituto con las etiquetas y lee el dato en sus pesos"], "e": "Conociendo el resto del perfil, el atacante prueba valores del dato que falta, como los ingresos, y se queda con el que da más señal de pertenencia. Necesita información auxiliar y respuestas que se distingan."}, {"q": "¿Cuál es la principal aportación del método de inferencia de pertenencia de Shokri et al.?", "o": ["Entrenar modelos shadow que imitan al modelo objetivo y usar sus salidas para entrenar el ataque de pertenencia", "Analizar la diferencia entre las pérdidas de entrenamiento y test para fijar un umbral que separe a los miembros", "Reconstruir los datos originales invirtiendo las representaciones internas de las capas ocultas del modelo"], "e": "Shokri propone modelos sombra y un clasificador de ataque entrenado con sus salidas. El umbral sobre la pérdida es el enfoque de Yeom et al."}, {"q": "¿Cuál es la diferencia principal entre Shokri et al. (2017) y Yeom et al. (2018) sobre el sobreajuste?", "o": ["Shokri lo estudia con experimentos y Yeom demuestra formalmente que basta para tener ventaja", "Shokri demuestra que es necesario y Yeom muestra con experimentos que no influye en el ataque", "Shokri afirma que sin sobreajuste no hay ataque y Yeom demuestra formalmente lo mismo"], "e": "Yeom formaliza una relación que Shokri había observado en experimentos. Shokri no afirmó que fuera imposible atacar un modelo sin sobreajuste."}, {"q": "Según Yeom et al., ¿qué relación hay entre el sobreajuste y la vulnerabilidad a la inferencia de pertenencia?", "o": ["Puede separar las pérdidas de miembros y no miembros y facilitar un ataque basado en un umbral", "Permite identificar los registros de entrenamiento con los pesos, sin consultar las predicciones", "Reduce la diferencia entre las pérdidas de entrenamiento y test y dificulta encontrar miembros"], "e": "Con sobreajuste los miembros tienen pérdida baja y los no miembros alta, así que basta un umbral sobre la pérdida para separarlos. El sobreajuste aumenta esa diferencia, no la reduce."}, {"q": "Según Yeom et al., ¿qué papel tiene el sobreajuste en la inferencia de pertenencia?", "o": ["Es suficiente para que haya ventaja, pero no es necesario", "Es necesario para que haya ventaja, pero no es suficiente", "No es necesario ni suficiente para que haya ninguna ventaja"], "e": "El sobreajuste basta para que el atacante tenga ventaja, pero también puede haber fuga sin brecha de generalización."}, {"q": "Según Yeom et al., ¿qué implica que un modelo generalice bien, con poca diferencia entre su rendimiento en entrenamiento y en test?", "o": ["Puede limitar el riesgo de inferencia de pertenencia en ciertas condiciones, pero no garantiza por sí solo la privacidad", "Garantiza que ningún atacante pueda inferir la pertenencia de un registro, sean cuales sean las salidas disponibles", "Garantiza que entrenamiento y test produzcan exactamente las mismas predicciones y distribuciones de confianza"], "e": "Generalizar bien reduce el riesgo, pero no es una garantía formal de privacidad. Esa garantía la da, por ejemplo, la privacidad diferencial."}, {"q": "Un modelo generaliza bien en media. ¿Sigue habiendo riesgo de MIA?", "o": ["Sí, en registros atípicos o de grupos minoritarios que casi no pesan en la media", "No, porque sin brecha de generalización el atacante no tiene ninguna señal útil", "Solo si la API devuelve la etiqueta en lugar del vector de probabilidades"], "e": "El rendimiento medio puede esconder registros que el modelo ha memorizado, como los atípicos, los mal etiquetados o los de grupos pequeños."}, {"q": "¿Qué medida da una garantía formal frente a la inferencia de pertenencia?", "o": ["La privacidad diferencial", "El early stopping", "Devolver solo la etiqueta"], "e": "La privacidad diferencial limita cuánto cambia el resultado al incluir o quitar una contribución. Las otras dos medidas reducen el riesgo, pero no lo garantizan."}, {"q": "Para atacar un registro atípico de un modelo que generaliza bien, ¿qué haría el atacante?", "o": ["Entrenar modelos de referencia con el registro y sin él y ver a cuáles se parece la víctima", "Consultar la víctima una vez y declarar miembro cualquier registro con confianza alta", "Pedir a la víctima solo la etiqueta y declarar miembro todo registro bien clasificado"], "e": "Comparar con modelos entrenados con y sin el registro aísla su influencia. Una confianza alta sola no basta, porque también aparece en personas que no estaban en el entrenamiento."}, {"q": "Una API deja de devolver probabilidades y limita las consultas por usuario. ¿Qué efecto tiene sobre el robo de modelos?", "o": ["Lo encarece, pero sigue siendo posible extraer un modelo solo con etiquetas", "Lo hace imposible, porque sin probabilidades no se puede entrenar un sustituto", "No cambia nada, porque las probabilidades no aportan información al atacante"], "e": "Tramèr et al. (2016) extraen modelos usando solo etiquetas, y el límite se esquiva con tiempo o con varias cuentas. Perder las probabilidades sí quita información sobre la incertidumbre."}, {"q": "¿En qué se diferencia un shadow model de un modelo robado?", "o": ["La sombra aprende cómo se responde a miembros y no miembros, y el robado copia las predicciones de la víctima", "La sombra copia las predicciones de la víctima, y el robado aprende cómo se responde a miembros y no miembros", "La sombra se entrena con los datos privados de la víctima, y el robado se entrena con datos públicos"], "e": "La sombra se entrena con datos auxiliares de pertenencia conocida y no tiene que copiar a la víctima. El sustituto del robo sí aprende de las respuestas de la víctima."}, {"q": "¿Qué recurso busca el scraping, frente al model stealing?", "o": ["El contenido publicado, como textos, imágenes, precios o perfiles", "El comportamiento del modelo, para reproducir sus predicciones", "Los pesos del modelo, para sacar también sus datos de entrenamiento"], "e": "El scraping recopila datos publicados y el model stealing busca reproducir cómo un modelo transforma entradas en predicciones."}, {"q": "¿Qué mide el AUC de un ataque de pertenencia?", "o": ["La probabilidad de que un miembro al azar puntúe más alto que un no miembro al azar", "El porcentaje de miembros detectados cuando se admite un 5 % de falsos positivos", "El porcentaje de candidatas que el ataque declara miembros del entrenamiento"], "e": "El AUC compara parejas de un miembro y un no miembro, y 0,5 es el azar. La segunda opción es la tasa de verdaderos positivos con un 5 % de falsos positivos."}, {"q": "En un ataque por umbral sobre la pérdida, ¿por qué una pérdida baja sugiere que un registro es miembro?", "o": ["Porque el modelo ajustó sus pesos sobre los miembros y da más probabilidad a su clase correcta", "Porque los miembros tienen más entropía y el modelo duda más entre varias clases posibles", "Porque los no miembros vienen del test y el modelo nunca llega a clasificarlos bien"], "e": "Con sobreajuste, el modelo da más probabilidad a la etiqueta correcta de lo que vio al entrenar, así que su pérdida −log p(y | x) es menor."}, {"q": "En la regla ℓ(x, y) ≤ τ ⇒ «estaba», ¿qué pasa al subir el umbral τ?", "o": ["Salen más «estaba» y suben el TPR y el FPR", "Salen menos «estaba» y bajan el TPR y el FPR", "Sube el TPR y baja el FPR a la vez"], "e": "Con τ más alto, más registros quedan por debajo del umbral: se encuentran más miembros (sube el TPR) y también hay más falsas alarmas (sube el FPR)."}, {"q": "Un servicio solo devuelve etiquetas y limita las consultas. ¿Qué mostraron Tramèr y su equipo sobre el robo de modelos?", "o": ["Que con solo las etiquetas se puede entrenar un sustituto", "Que con solo las etiquetas no se puede copiar el modelo", "Que el sobreajuste basta para acertar la pertenencia"], "e": "Quitar las probabilidades y limitar consultas obliga a preguntar más, pero no frena el robo. Que el sobreajuste basta para la pertenencia es de Yeom."}, {"q": "Para acusar a una persona concreta de estar en el entrenamiento, ¿qué medida del ataque importa más?", "o": ["El TPR cuando solo se admiten muy pocos falsos positivos", "La exactitud media del ataque sobre todos los registros", "La AUC global calculada sobre todos los umbrales posibles"], "e": "Una falsa alarma acusa a quien no estaba. Por eso se mira cuántos miembros encuentra el ataque con un FPR muy bajo."}, {"q": "En la curva ROC de un ataque de pertenencia, ¿qué representa la diagonal?", "o": ["Un ataque que no es mejor que tirar una moneda, con TPR igual a FPR", "Un ataque perfecto, que detecta a todos los miembros sin falsas alarmas", "El umbral óptimo, el que da la mayor exactitud posible al ataque"], "e": "En la diagonal el ataque marca la misma parte de miembros que de no miembros. Cuanto más se arquea hacia arriba a la izquierda, mejor."}, {"q": "Un ataque de pertenencia tiene una AUC global cercana a la del azar. ¿Garantiza eso que ningún registro está expuesto?", "o": ["No, porque la AUC es una media y unos pocos registros pueden estar muy expuestos", "Sí, porque una AUC de azar significa que el ataque falla con cada registro", "Sí, siempre que el modelo también tenga poca brecha de generalización"], "e": "Un ataque puede parecer inofensivo en la media y ser muy peligroso para registros atípicos, mal etiquetados o de grupos pequeños."}, {"q": "¿Por qué entrena el atacante modelos sombra en lugar de trabajar solo con la víctima?", "o": ["Porque con la sombra sabe qué datos estaban y puede entrenar el clasificador de ataque", "Porque con la sombra obtiene los pesos de la víctima y puede leer sus datos privados", "Porque con la sombra la víctima deja de limitar las consultas que puede hacer el atacante"], "e": "El atacante no conoce la verdad sobre la víctima. Con una sombra entrenada con datos elegidos por él tiene ejemplos de miembros y no miembros etiquetados."}, {"q": "¿Qué pasa si el modelo sombra se comporta muy distinto de la víctima, por ejemplo porque sobreajusta mucho menos?", "o": ["La regla aprendida con la sombra se traslada mal y el ataque falla con la víctima", "El ataque mejora, porque la sombra aporta una señal que la víctima no tiene", "No cambia nada, porque el clasificador de ataque solo mira la etiqueta"], "e": "El clasificador aprende cómo responde la sombra a miembros y no miembros. Si la víctima da pérdidas en otra escala, esa regla deja de separar bien."}, {"q": "¿Qué idea añade la calibración por ejemplo, como en LiRA, frente a un umbral único sobre la pérdida?", "o": ["Compara la pérdida de cada registro con la que dan modelos que no lo vieron", "Usa el mismo umbral para todos los registros, pero lo elige con la sombra", "Sustituye la pérdida por la entropía, que mira el reparto completo"], "e": "Un registro fácil da pérdida baja en cualquier modelo. LiRA pregunta si la pérdida es más baja de lo normal para ese registro, y así mejora el TPR a FPR bajo."}, {"q": "En privacidad diferencial, ¿qué pasa al hacer más pequeños ε y δ?", "o": ["El modelo cambia menos con o sin un registro y suele acertar algo menos", "El modelo cambia más con o sin un registro y suele acertar algo más", "El modelo deja de depender de los datos y acierta igual que el azar"], "e": "ε y δ son el presupuesto de privacidad. Cuanto más pequeños, más se parecen los modelos con y sin el registro, y el precio suele ser la precisión."}, {"q": "¿Por qué el dropout, el weight decay o la parada temprana pueden reducir el éxito de un MIA?", "o": ["Porque frenan la memorización y acercan las pérdidas de miembros y no miembros", "Porque añaden ruido calibrado que da una garantía formal sobre cada registro", "Porque ocultan las probabilidades y la API solo devuelve la clase predicha"], "e": "Son regularización: impiden que el modelo se aprenda cada ejemplo. Reducen el riesgo, pero sin la garantía de la privacidad diferencial."}, {"q": "¿Por qué los registros con una etiqueta errónea son de los más expuestos a un MIA?", "o": ["Porque el modelo solo puede acertarlos aprendiéndose ese ejemplo de memoria", "Porque el modelo los ignora al entrenar y les da siempre una pérdida alta", "Porque el atacante puede leer las etiquetas de entrenamiento en la API"], "e": "La etiqueta no se puede deducir de la imagen, así que el modelo la memoriza. Su pérdida queda mucho más baja que si no la hubiera visto."}, {"q": "En ℓ(x, y) = −log p(y | x), ¿qué pasa con la pérdida cuando p(y | x) se acerca a 1?", "o": ["Se acerca a 0, porque el modelo está casi seguro de la clase correcta", "Se acerca a 1, porque copia la probabilidad de la clase correcta", "Crece sin límite, porque el modelo se equivoca con más seguridad"], "e": "−log 1 = 0. Cuanto más probabilidad da el modelo a la etiqueta correcta, menor es la pérdida; por eso los miembros suelen tener pérdidas bajas."}]};
+const ALL=D.preguntas.map(p=>[p.q,p.o,p.e]),N=Math.min(20,ALL.length);
+let Q=ALL.slice(0,N);
+const K=ALL[0][1].length;
+const app=document.getElementById('app');
+let mode=null,order=[],ans=[],cur=0;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+function start(m){mode=m;cur=0;Q=shuffle(ALL).slice(0,N);order=Q.map((q,i)=>({i,perm:shuffle([...Array(K).keys()])}));ans=Array(Q.length).fill(null);render()}
+function home(){
+  mode=null;
+  app.innerHTML=`<div class="eyebrow">SIAC · Parcial 2 · <a href="../index.html">índice</a></div><h1>Test · ${D.titulo}</h1>
+  <p class="lede">${N} preguntas al azar de las ${ALL.length} sobre ${D.sobre}; cada vez salen otras. Cada una tiene ${K} opciones y solo una es correcta, como en el examen.</p>
+  <div class="modes"><button class="mode" id="m1"><b>Estudiar</b><span>Al pulsar una opción se corrige al momento y sale la explicación.</span></button>
+  <button class="mode" id="m2"><b>Examen</b><span>Sin pistas. La nota y las explicaciones salen al final.</span></button></div>
+  <p class="keys"><kbd>1</kbd>–<kbd>${K}</kbd> responder · <kbd>Enter</kbd> o <kbd>→</kbd> siguiente · <kbd>←</kbd> anterior · <kbd>F</kbd> pantalla completa</p>`;
+  document.getElementById('m1').onclick=()=>start('estudiar');
+  document.getElementById('m2').onclick=()=>start('examen');
+}
+function render(){
+  const o=order[cur],q=Q[o.i],a=ans[cur],done=mode==='estudiar'&&a!==null;
+  const opts=o.perm.map((p,k)=>{
+    let c='opt';
+    if(done){if(p===0)c+=' ok';else if(a===k)c+=' ko'}
+    else if(a===k)c+=' sel';
+    return `<button class="${c}" data-k="${k}"><span class="k">${k+1}</span><span>${q[1][p]}</span></button>`}).join('');
+  const answered=ans.filter(x=>x!==null).length,last=cur===Q.length-1;
+  const good=done&&o.perm[a]===0;
+  app.innerHTML=`<div class="top"><div class="eyebrow">${mode==='estudiar'?'Estudiar':'Examen'} · ${D.titulo}</div><div class="small">${cur+1} / ${Q.length}${mode==='examen'?` · ${answered} respondidas`:''}</div></div>
+   <div class="bar"><i style="width:${(cur+1)/Q.length*100}%"></i></div>
+   <div class="qwrap"><p class="q">${q[0]}</p><div class="opts">${opts}</div>
+   ${done?`<div class="exp${good?'':' bad'}"><b class="l">${good?'Correcto':'No es esa'}</b>${q[2]}</div>`:''}</div>
+   <div class="nav${done&&last?' show':''}"><button class="btn" id="prev" ${cur===0?'disabled':''}>← Anterior</button><button class="btn" id="exit">Salir</button><button class="btn pri" id="go">${last?(mode==='estudiar'?'Ver resultado':'Terminar'):'Siguiente →'}</button></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  document.getElementById('prev').onclick=()=>move(-1);
+  document.getElementById('go').onclick=next;
+  document.getElementById('exit').onclick=home;
+}
+function pick(k){if(k>=K)return;if(mode==='estudiar'&&ans[cur]!==null)return;ans[cur]=k;render()}
+function move(d){const n=cur+d;if(n<0||n>=Q.length)return;cur=n;render()}
+function next(){if(cur===Q.length-1)return result();move(1)}
+function result(){
+  const ok=order.map((o,i)=>ans[i]!==null&&o.perm[ans[i]]===0);
+  const n=ok.filter(Boolean).length,f=ans.filter((a,i)=>a!==null&&!ok[i]).length,blank=ans.filter(a=>a===null).length;
+  const fails=order.map((o,i)=>({o,i})).filter(x=>!ok[x.i]);
+  const pen=Math.max(0,n-f/(K-1))/Q.length*10;
+  app.innerHTML=`<div class="res"><div class="eyebrow">Resultado · ${mode==='estudiar'?'Estudiar':'Examen'} · ${D.titulo}</div>
+   <div class="score">${n} / ${Q.length}</div>
+   <p class="small">${f} fallos y ${blank} en blanco. Nota sobre 10 sin penalizar: ${(n/Q.length*10).toFixed(1).replace('.',',')}. Si cada fallo resta ${K===3?'media':'1/'+(K-1)} pregunta: ${pen.toFixed(1).replace('.',',')} (el aviso del examen no dice cuánto resta; en blanco no resta).</p>
+   ${fails.length?`<div class="rev">${fails.map(({o,i})=>{const q=Q[o.i];return `<div class="it"><span class="tag">${ans[i]===null?'Sin responder':'Fallada'}</span>${q[0]}<p><b style="color:var(--ink)">Correcta:</b> ${q[1][0]}. ${q[2]}</p></div>`}).join('')}</div>`:'<p class="lede" style="margin-top:20px">Todas bien.</p>'}
+   <div class="resnav"><button class="btn" id="h">Volver al inicio</button><button class="btn pri" id="r">Repetir en modo ${mode==='estudiar'?'Examen':'Estudiar'}</button></div></div>`;
+  const m=mode;mode='fin';scrollTo(0,0);
+  document.getElementById('h').onclick=home;
+  document.getElementById('r').onclick=()=>start(m==='estudiar'?'examen':'estudiar');
+}
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='f'||e.key==='F'){fs();return}
+  if(mode===null){if(e.key==='1')start('estudiar');if(e.key==='2')start('examen');return}
+  if(mode==='fin'){if(e.key==='Enter')home();return}
+  if(/^[1-9]$/.test(e.key)){pick(+e.key-1);return}
+  if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next();return}
+  if(e.key==='ArrowLeft'){move(-1);return}
+});
+let mvT;addEventListener('mousemove',()=>{document.body.classList.add('mv');clearTimeout(mvT);mvT=setTimeout(()=>document.body.classList.remove('mv'),1500)});
+addEventListener('dblclick',e=>{if(!e.target.closest('button'))fs()});
+home();
+</script>
+</body>
+</html>

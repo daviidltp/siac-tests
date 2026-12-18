@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIAC · Test Tema 12</title>
+<style>
+:root{ --bg:#fbf8f0; --paper:#fffdf8; --ink:#1b2240; --mute:#6a6e84; --accent:#3d57d6; --soft:#dfe5fb; --line:rgba(27,34,64,.14);
+  --ok:#2f7d4f; --okbg:#e3f1e8; --ko:#b8432f; --kobg:#f6e1dc;
+  --serif:"Charter","Bitstream Charter","Iowan Old Style",Georgia,serif; --sans:"Inter","SF Pro Text",system-ui,-apple-system,sans-serif }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg)}
+body{font-family:var(--serif);color:var(--ink)}
+#app{min-height:100vh;display:flex;flex-direction:column;padding:clamp(20px,3.2vw,48px) clamp(20px,6vw,110px)}
+.eyebrow{font:600 clamp(11px,.9vw,14px)/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.eyebrow a{color:inherit}
+h1{font-weight:400;font-size:clamp(34px,4.2vw,64px);line-height:1.08;margin:18px 0 16px;letter-spacing:-.01em}
+.lede{font-size:clamp(18px,1.6vw,24px);line-height:1.5;color:var(--mute);margin-bottom:34px;max-width:60ch}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:1000px}
+.mode{text-align:left;font-family:var(--serif);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px;cursor:pointer}
+.mode:hover,.mode:focus{border-color:var(--accent);outline:none}
+.mode b{display:block;font-weight:400;font-size:clamp(22px,1.9vw,30px);margin-bottom:8px}
+.mode span{font:400 clamp(14px,1.1vw,17px)/1.5 var(--sans);color:var(--mute)}
+.keys{font:400 clamp(13px,1vw,15px)/1.7 var(--sans);color:var(--mute);margin-top:28px}
+kbd{font:600 .85em/1 var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 6px;background:var(--paper);color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.small{font:500 clamp(13px,1vw,15px)/1.4 var(--sans);color:var(--mute)}
+.bar{height:4px;background:var(--line);border-radius:2px;margin:16px 0 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qwrap{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:1250px;width:100%;margin:0 auto;padding:clamp(18px,3vh,40px) 0}
+.q{font-size:clamp(24px,2.5vw,40px);line-height:1.3;margin-bottom:clamp(20px,3.4vh,38px)}
+.opts{display:flex;flex-direction:column;gap:clamp(10px,1.6vh,16px)}
+.opt{display:flex;gap:18px;align-items:flex-start;text-align:left;font:400 clamp(18px,1.6vw,26px)/1.42 var(--serif);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:clamp(14px,1.8vh,20px) 22px;cursor:pointer}
+.opt:hover{border-color:rgba(61,87,214,.5)}
+.opt .k{flex:none;font:600 clamp(13px,1vw,16px)/1 var(--sans);width:1.9em;height:1.9em;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mute);margin-top:.1em}
+.opt.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.opt.sel .k{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.ok .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.ko{background:var(--kobg);border-color:var(--ko)}
+.opt.ko .k{background:var(--ko);border-color:var(--ko);color:#fff}
+.exp{margin-top:clamp(16px,2.6vh,26px);border-left:4px solid var(--ok);padding:6px 0 6px 18px;font-size:clamp(17px,1.4vw,22px);line-height:1.5}
+.exp.bad{border-color:var(--ko)}
+.exp b.l{font:600 clamp(11px,.9vw,13px)/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ok);display:block;margin-bottom:8px}
+.exp.bad b.l{color:var(--ko)}
+.nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;opacity:0;transition:opacity .3s;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px}
+body.mv .nav,.nav:hover,.nav.show{opacity:1}
+.btn{font:600 14px/1 var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:11px 17px;cursor:pointer}
+.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.res{max-width:1100px;width:100%;margin:0 auto}
+.score{font-size:clamp(56px,7vw,110px);font-weight:400;line-height:1;margin:22px 0 10px}
+.rev{margin-top:30px;border-top:1px solid var(--line)}
+.rev .it{padding:18px 0;border-bottom:1px solid var(--line);font-size:clamp(16px,1.3vw,20px);line-height:1.5}
+.rev .it .tag{font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ko);margin-bottom:8px;display:block}
+.rev .it p{margin-top:6px;color:var(--mute);font-size:.92em}
+.resnav{display:flex;gap:12px;margin-top:30px}
+@media (max-width:700px){.modes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const D={"id": "t12", "titulo": "Tema 12", "sobre": "privacidad diferencial: adyacencia, sensibilidad, ε y δ, Laplace y gaussiano, composición, DP-SGD, PATE y compromiso con la utilidad", "preguntas": [{"q": "Se publican datos sin nombres ni DNI, pero con código postal, fecha de nacimiento y sexo. ¿Qué riesgo queda?", "o": ["Esas combinaciones pueden ser únicas y enlazarse con otras fuentes", "Ninguno, porque ya no quedan identificadores directos en los datos", "Solo hay riesgo si además se añade ruido sin calibrar a los datos"], "e": "Código postal, fecha de nacimiento y sexo son cuasidentificadores, que juntos pueden formar combinaciones únicas y permitir reidentificar a alguien enlazando con otras fuentes. Quitar los identificadores directos no da ninguna cota de privacidad."}, {"q": "En la DP acotada (bounded), ¿cómo se obtiene el dataset vecino D′?", "o": ["Sustituyendo un registro por otro, y el tamaño no cambia", "Añadiendo o quitando un registro, y el tamaño cambia en uno", "Quitando toda la contribución de un usuario en un periodo"], "e": "La DP acotada usa sustitución, así que D y D′ tienen el mismo tamaño. Añadir o quitar un registro es la DP no acotada (unbounded), y quitar toda la contribución de un usuario es la adyacencia a nivel de usuario."}, {"q": "Un centro de operaciones de seguridad (SOC) quiere que la garantía proteja a cada host con todos sus eventos de un periodo. ¿Qué nivel de privacidad necesita?", "o": ["Nivel de usuario, que protege toda la contribución del host", "Nivel de registro, porque cada evento del host es una fila", "DP acotada, porque el número de hosts no cambia"], "e": "A nivel de usuario la unidad es toda la contribución Cᵤ de una persona, cuenta, dispositivo u host durante el periodo. Proteger cada evento por separado no protege a quien genera cientos de eventos."}, {"q": "La unidad protegida es un host. Se cuenta cuántos hosts tienen malware. ¿Cuál es la sensibilidad Δ₁ de ese conteo?", "o": ["1, porque cada host aporta 0 o 1 al conteo", "Infinita, porque no hay un límite por host", "El número total de hosts del dataset"], "e": "Añadir o quitar un host cambia el conteo como mucho en 1, así que Δ₁c = Δ₂c = 1. La sensibilidad infinita aparece en la suma de bytes sin recorte, no en un conteo."}, {"q": "¿Qué se hace para que la suma de bytes transferidos por host tenga una sensibilidad finita?", "o": ["Recortar la aportación de cada host a una cota pública C", "Medir la sensibilidad con la norma L₂ en vez de con la L₁", "Sustituir el ruido de Laplace por un ruido gaussiano"], "e": "Con g(D) = Σ min(bᵢ, C), cada host mueve la suma como mucho en C, y Δ₁g = Δ₂g ≤ C. Sin ese recorte la sensibilidad es infinita con cualquier norma y con cualquier ruido."}, {"q": "En la definición de (ε, δ)-DP, ¿qué es δ?", "o": ["Una holgura aditiva sobre la cota multiplicativa e^ε", "La probabilidad exacta de que un atacante rompa la privacidad", "El factor que multiplica la probabilidad del evento"], "e": "En Pr[M(D) ∈ S] ≤ e^ε · Pr[M(D′) ∈ S] + δ, δ es el exceso aditivo permitido. La fuente insiste en que no es la probabilidad exacta de un ataque, y el factor multiplicativo es e^ε."}, {"q": "Con ε = 0,5 (e^ε = 1,65 redondeado), δ = 10⁻⁶ y Pr[M(D′) ∈ S] = 0,10, ¿cuál es el máximo permitido para Pr[M(D) ∈ S]?", "o": ["0,165001", "0,100001", "0,060607"], "e": "Se multiplica por e^ε y se suma δ, así que 1,65 · 0,10 + 0,000001 = 0,165001. Dividir 0,10 entre 1,65 da 0,0606, que es el error de aplicar el factor al revés."}, {"q": "¿Qué afirmación sobre ε es correcta?", "o": ["Un ε menor exige distribuciones de salida más parecidas", "ε = 1 significa que se filtra el 1 % de los datos", "Duplicar ε duplica el riesgo de reidentificación"], "e": "ε acota el cambio multiplicativo entre probabilidades de salida con datos vecinos, y cuanto menor es, más parecidas son. La fuente cita como errores frecuentes leerlo como un porcentaje filtrado o creer que duplicarlo duplica el riesgo."}, {"q": "Con DP pura y ε = 1, ¿por qué factor puede multiplicarse como máximo la probabilidad de un mismo evento al cambiar la unidad protegida?", "o": ["2,72", "1,11", "7,39"], "e": "La cota es e^ε, y e¹ = 2,72. El 1,11 corresponde a ε = 0,1 y el 7,39 a ε = 2, según la tabla de la fuente."}, {"q": "Hay N = 100 000 usuarios protegidos. Según la fuente, ¿qué valor de δ es una elección conservadora?", "o": ["δ = 10⁻⁷", "δ = 10⁻⁵", "δ = 10⁻³"], "e": "δ debe ser claramente menor que 1/N = 10⁻⁵, y la fuente pone δ = 10⁻⁷ como valor conservador. Con δ cerca de 1/N, un mecanismo que revela una unidad elegida al azar podría cumplir la definición."}, {"q": "¿Cuál de estas operaciones NO es postprocesamiento de una salida privada?", "o": ["Calcular una estadística nueva directamente sobre D", "Elegir un umbral de decisión sobre la salida privada", "Destilar el modelo privado usando solo datos públicos"], "e": "Una estadística nueva sobre D es un acceso nuevo a los datos y gasta presupuesto. Elegir umbrales y destilar con datos públicos o independientes de D son postprocesamiento."}, {"q": "Una salida privada Z ya publicada se reutiliza en varios informes. ¿Qué pasa con el presupuesto de privacidad?", "o": ["No se gasta más, porque reutilizar Z es postprocesamiento", "Se suma el ε de Z cada vez que aparece en un informe", "Se suma el ε de Z solo si el informe la redondea"], "e": "La composición suma el coste de cada ejecución nueva sobre D. Reutilizar la misma salida no vuelve a tocar los datos, y redondearla también es postprocesamiento."}, {"q": "En el mecanismo de Laplace, si ε se reduce a la mitad y la sensibilidad no cambia, ¿qué pasa con la escala b del ruido?", "o": ["Se duplica, porque b = Δ₁f / ε", "Se reduce a la mitad, porque b = Δ₁f · ε", "No cambia, porque solo depende de Δ₁f"], "e": "La escala es b = Δ₁f / ε, así que con la mitad de ε el ruido tiene el doble de escala. Pedir más privacidad con la misma sensibilidad exige más ruido."}, {"q": "¿Qué pareja describe el mecanismo de Laplace?", "o": ["Sensibilidad L₁ y garantía (ε, 0)-DP", "Sensibilidad L₂ y garantía (ε, δ)-DP", "Sensibilidad L₂ y garantía (ε, 0)-DP"], "e": "Laplace calibra con Δ₁f y da DP pura. El gaussiano es el que usa Δ₂f y da (ε, δ)-DP."}, {"q": "¿Por qué el mecanismo gaussiano se formula como (ε, δ)-DP y no como DP pura?", "o": ["Con sensibilidad no nula, ningún ruido gaussiano de varianza finita da ε-DP pura", "Porque se calibra con la sensibilidad L₁, que no admite cotas multiplicativas", "Porque su ruido es demasiado pequeño para ocultar la presencia de un registro"], "e": "Es una propiedad del ruido gaussiano, que necesita la holgura δ > 0. Además se calibra con la sensibilidad L₂, y la L₁ es la de Laplace."}, {"q": "En DP-SGD, ¿qué hace el recorte L₂ con un gradiente individual cuya norma supera C?", "o": ["Conserva su dirección y lleva su norma a C", "Lo descarta del lote de esa iteración", "Pone a cero las componentes mayores que C"], "e": "g̃ᵢ = gᵢ · min(1, C/‖gᵢ‖₂) escala el vector entero, de modo que la dirección se mantiene y la norma queda en C. Si la norma ya es menor o igual que C, el gradiente no cambia."}, {"q": "¿Qué error de implementación impide obtener la cota por ejemplo de DP-SGD?", "o": ["Recortar el gradiente medio del lote en vez de cada gradiente", "Recortar cada gradiente individual antes de sumarlos al lote", "Usar Opacus o TensorFlow Privacy para obtener gradientes"], "e": "Recortar después de agregar no limita la contribución de cada ejemplo, que es lo que necesita el ruido. Recortar cada gradiente antes de sumar es lo correcto, y Opacus y TensorFlow Privacy son las bibliotecas que cita la fuente."}, {"q": "En DP-SGD, ¿qué desviación típica tiene el ruido por coordenada después de dividir la suma perturbada entre B?", "o": ["σC/B", "σC", "σ/B"], "e": "El ruido de la suma es 𝒩(0, σ²C²I), con desviación σC, y al dividir entre B queda σC/B. Olvidar C da σ/B, y σC es la desviación antes de normalizar."}, {"q": "Con q, σ, T, δ y la adyacencia fijos, se sube el umbral de recorte C. ¿Qué ocurre?", "o": ["ε no cambia, pero crece el ruido absoluto σC", "ε baja, porque se recortan menos gradientes", "ε sube, porque cada muestra influye más"], "e": "Con esos parámetros fijos, cambiar C no altera el ε calculado. C regula el recorte y el ruido absoluto, y subirlo reduce el sesgo de recorte y aumenta σC."}, {"q": "Según ε_sub ≈ q·ε₀, ¿cuánto vale ε_sub en una iteración con muestreo Poisson q = 0,01 y ε₀ = 0,1?", "o": ["0,001", "0,1", "10"], "e": "ε_sub ≈ 0,01 · 0,1 = 0,001, porque una unidad solo influye si entra en el lote. El 10 sale de dividir ε₀ entre q. Es el coste de un paso, y luego hay que componer los T pasos."}, {"q": "Un entrenamiento con DP-SGD tiene T = 10 000 pasos con εₜ = 0,1 cada uno. ¿Qué cota da la composición básica?", "o": ["ε_tot ≤ 1 000", "ε_tot ≤ 0,1", "ε_tot ≤ 100 000"], "e": "La suma da 10 000 · 0,1 = 1 000. Es una cota válida pero conservadora, y el contador de momentos o la RDP dan una más ajustada."}, {"q": "Con el resto de parámetros fijos, ¿qué cambio reduce el ε que calcula el contador de privacidad en DP-SGD?", "o": ["Aumentar el multiplicador de ruido σ", "Aumentar el número de pasos T", "Aumentar la tasa de muestreo q"], "e": "Las tendencias de la fuente son q ↑ o T ↑ ⇒ ε ↑ y σ ↑ ⇒ ε ↓. Más ruido da una garantía más fuerte, y más pasos o más muestreo acumulan más coste."}, {"q": "Según Bagdasaryan et al. (2019), ¿por qué DP-SGD perjudica más a los subgrupos infrarrepresentados?", "o": ["Sus gradientes se recortan más a menudo y el ruido pesa más sobre su señal", "Reciben un ε mayor que la mayoría dentro de la garantía formal del modelo", "El contador de privacidad excluye sus ejemplos de los lotes de entrenamiento"], "e": "Su pérdida baja más despacio, sus gradientes superan C con más frecuencia y el ruido actúa sobre una señal ya débil. La garantía formal es la misma para todos, y lo que cambia es el impacto en la utilidad."}, {"q": "En PATE, ¿de dónde procede la garantía de privacidad?", "o": ["De agregar con ruido los votos de los profesores y contabilizarlo", "Del consenso entre profesores, aunque sus votos no lleven ruido", "De recortar los gradientes por muestra del modelo estudiante"], "e": "La garantía viene de la agregación privada de votos y de su contabilidad, no del consenso por sí solo. PATE no usa gradientes por muestra ni recorte, que son propios de DP-SGD."}, {"q": "Una API sirve un modelo entrenado con DP y recibe millones de consultas. ¿Qué es correcto?", "o": ["No gastan presupuesto, pero la garantía no impide la extracción funcional", "Cada consulta gasta presupuesto y hay que bloquearlas al agotarlo", "La garantía DP también impide la extracción funcional del modelo"], "e": "Consultar un modelo privado fijo es postprocesamiento y no añade gasto. Aun así, la DP no impide por sí sola copiar el comportamiento del modelo, y lo que sí gasta presupuesto son las consultas nuevas a los datos privados."}, {"q": "Cada fila de una persona tiene ε = 0,5 y esa persona tiene 3 filas. ¿Qué protección tiene ella como mucho?", "o": ["ε = 1,5", "ε = 0,5", "ε = 0,167"], "e": "Por privacidad de grupo, ε_grupo ≤ m · ε_registro = 3 · 0,5 = 1,5. Proteger cada fila no protege igual a quien aporta varias."}, {"q": "Al quitar una unidad, dos cuentas bajan 1 cada una. ¿Cuánto vale la sensibilidad con cada norma?", "o": ["L₁ = 2 y L₂ = 1,41", "L₁ = 1,41 y L₂ = 2", "L₁ = 1 y L₂ = 1"], "e": "L₁ suma los cambios: 1 + 1 = 2. L₂ es la raíz de la suma de cuadrados: √(1² + 1²) = 1,41. Laplace usa Δ₁ y el gaussiano Δ₂."}, {"q": "En el mecanismo gaussiano, σ ≥ √[2 ln(1,25/δ)] / ε. Si se baja δ y ε no cambia, ¿qué pasa con el σ mínimo?", "o": ["Sube, porque ln(1,25/δ) crece al bajar δ", "Baja, porque δ está dividiendo dentro del logaritmo", "No cambia, porque σ solo depende de ε"], "e": "Con δ más pequeño, 1,25/δ es mayor, el logaritmo crece y hace falta más ruido. Con δ = 10⁻⁵ y ε = 1 sale σ ≥ 4,84."}, {"q": "Hay N = 10.000 fichas y se quiere un lote de B = 100 de media con muestreo de Poisson. ¿Cuánto vale q?", "o": ["0,01", "100", "0,1"], "e": "q = B/N = 100 / 10.000 = 0,01. Cada ficha entra con esa probabilidad, así que el lote real puede tener 97 o 104."}, {"q": "Con q = 0,01 y T = 10.000 pasos de DP-SGD, ¿cuántas épocas se esperan?", "o": ["100, porque E = T · q", "1.000.000, porque E = T / q", "10.000, una por cada paso"], "e": "De T ≈ E / q sale E = T · q = 10.000 · 0,01 = 100. Una época es recorrer los datos una vez."}, {"q": "En ε^RDP_total(α) ≤ ∑ₜ ε^RDPₜ(α), ¿qué es α?", "o": ["El orden de Rényi, un número mayor que 1", "La tasa de aprendizaje de cada paso", "La probabilidad de que una ficha entre en el lote"], "e": "α es el orden de Rényi y se hace una suma por cada α; al final se pasa a (ε, δ). La tasa de aprendizaje es ηₜ y la probabilidad de entrar es q."}, {"q": "En DP-SGD con C = 1, una ficha tiene un gradiente de norma 0,5. ¿Qué le hace el recorte g̃ᵢ = gᵢ · mín(1, C / ‖gᵢ‖₂)?", "o": ["Nada, porque mín(1, 1/0,5) = 1 y el gradiente queda igual", "Lo alarga hasta norma 1, porque C / ‖gᵢ‖₂ = 2", "Lo multiplica por 0,5 para dejarlo en norma 0,25"], "e": "El recorte solo acorta: mín(1, 2) = 1. Un gradiente de norma 4 sí se multiplicaría por 1/4 y quedaría en norma 1."}, {"q": "En el sesgo de recorte de DP-SGD, ¿qué mide r(g) = Pr(‖gᵢ‖₂ > C | G = g)?", "o": ["La proporción de gradientes del grupo g más largos que C", "La exactitud de la red sobre las fichas del grupo g", "El ruido gaussiano que recibe cada ficha del grupo g"], "e": "r(g) cuenta qué parte de los gradientes del grupo se recorta: 1 de 5 (20 %) en el mayoritario y 4 de 5 (80 %) en el pequeño. Se compara con el acierto por grupo."}, {"q": "¿Qué observaron Bagdasaryan y su equipo al entrenar redes con DP-SGD?", "o": ["Que los grupos poco representados perdían más acierto que el resto", "Que DP-SGD reducía las diferencias de acierto entre grupos", "Que el recorte y el ruido afectaban igual a todos los grupos"], "e": "El mismo C no afecta a todos igual: los grupos poco representados tienen más gradientes recortados (r(g) mayor) y el ruido pesa más sobre su señal."}]};
+const ALL=D.preguntas.map(p=>[p.q,p.o,p.e]),N=Math.min(20,ALL.length);
+let Q=ALL.slice(0,N);
+const K=ALL[0][1].length;
+const app=document.getElementById('app');
+let mode=null,order=[],ans=[],cur=0;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+function start(m){mode=m;cur=0;Q=shuffle(ALL).slice(0,N);order=Q.map((q,i)=>({i,perm:shuffle([...Array(K).keys()])}));ans=Array(Q.length).fill(null);render()}
+function home(){
+  mode=null;
+  app.innerHTML=`<div class="eyebrow">SIAC · Parcial 2 · <a href="../index.html">índice</a></div><h1>Test · ${D.titulo}</h1>
+  <p class="lede">${N} preguntas al azar de las ${ALL.length} sobre ${D.sobre}; cada vez salen otras. Cada una tiene ${K} opciones y solo una es correcta, como en el examen.</p>
+  <div class="modes"><button class="mode" id="m1"><b>Estudiar</b><span>Al pulsar una opción se corrige al momento y sale la explicación.</span></button>
+  <button class="mode" id="m2"><b>Examen</b><span>Sin pistas. La nota y las explicaciones salen al final.</span></button></div>
+  <p class="keys"><kbd>1</kbd>–<kbd>${K}</kbd> responder · <kbd>Enter</kbd> o <kbd>→</kbd> siguiente · <kbd>←</kbd> anterior · <kbd>F</kbd> pantalla completa</p>`;
+  document.getElementById('m1').onclick=()=>start('estudiar');
+  document.getElementById('m2').onclick=()=>start('examen');
+}
+function render(){
+  const o=order[cur],q=Q[o.i],a=ans[cur],done=mode==='estudiar'&&a!==null;
+  const opts=o.perm.map((p,k)=>{
+    let c='opt';
+    if(done){if(p===0)c+=' ok';else if(a===k)c+=' ko'}
+    else if(a===k)c+=' sel';
+    return `<button class="${c}" data-k="${k}"><span class="k">${k+1}</span><span>${q[1][p]}</span></button>`}).join('');
+  const answered=ans.filter(x=>x!==null).length,last=cur===Q.length-1;
+  const good=done&&o.perm[a]===0;
+  app.innerHTML=`<div class="top"><div class="eyebrow">${mode==='estudiar'?'Estudiar':'Examen'} · ${D.titulo}</div><div class="small">${cur+1} / ${Q.length}${mode==='examen'?` · ${answered} respondidas`:''}</div></div>
+   <div class="bar"><i style="width:${(cur+1)/Q.length*100}%"></i></div>
+   <div class="qwrap"><p class="q">${q[0]}</p><div class="opts">${opts}</div>
+   ${done?`<div class="exp${good?'':' bad'}"><b class="l">${good?'Correcto':'No es esa'}</b>${q[2]}</div>`:''}</div>
+   <div class="nav${done&&last?' show':''}"><button class="btn" id="prev" ${cur===0?'disabled':''}>← Anterior</button><button class="btn" id="exit">Salir</button><button class="btn pri" id="go">${last?(mode==='estudiar'?'Ver resultado':'Terminar'):'Siguiente →'}</button></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  document.getElementById('prev').onclick=()=>move(-1);
+  document.getElementById('go').onclick=next;
+  document.getElementById('exit').onclick=home;
+}
+function pick(k){if(k>=K)return;if(mode==='estudiar'&&ans[cur]!==null)return;ans[cur]=k;render()}
+function move(d){const n=cur+d;if(n<0||n>=Q.length)return;cur=n;render()}
+function next(){if(cur===Q.length-1)return result();move(1)}
+function result(){
+  const ok=order.map((o,i)=>ans[i]!==null&&o.perm[ans[i]]===0);
+  const n=ok.filter(Boolean).length,f=ans.filter((a,i)=>a!==null&&!ok[i]).length,blank=ans.filter(a=>a===null).length;
+  const fails=order.map((o,i)=>({o,i})).filter(x=>!ok[x.i]);
+  const pen=Math.max(0,n-f/(K-1))/Q.length*10;
+  app.innerHTML=`<div class="res"><div class="eyebrow">Resultado · ${mode==='estudiar'?'Estudiar':'Examen'} · ${D.titulo}</div>
+   <div class="score">${n} / ${Q.length}</div>
+   <p class="small">${f} fallos y ${blank} en blanco. Nota sobre 10 sin penalizar: ${(n/Q.length*10).toFixed(1).replace('.',',')}. Si cada fallo resta ${K===3?'media':'1/'+(K-1)} pregunta: ${pen.toFixed(1).replace('.',',')} (el aviso del examen no dice cuánto resta; en blanco no resta).</p>
+   ${fails.length?`<div class="rev">${fails.map(({o,i})=>{const q=Q[o.i];return `<div class="it"><span class="tag">${ans[i]===null?'Sin responder':'Fallada'}</span>${q[0]}<p><b style="color:var(--ink)">Correcta:</b> ${q[1][0]}. ${q[2]}</p></div>`}).join('')}</div>`:'<p class="lede" style="margin-top:20px">Todas bien.</p>'}
+   <div class="resnav"><button class="btn" id="h">Volver al inicio</button><button class="btn pri" id="r">Repetir en modo ${mode==='estudiar'?'Examen':'Estudiar'}</button></div></div>`;
+  const m=mode;mode='fin';scrollTo(0,0);
+  document.getElementById('h').onclick=home;
+  document.getElementById('r').onclick=()=>start(m==='estudiar'?'examen':'estudiar');
+}
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='f'||e.key==='F'){fs();return}
+  if(mode===null){if(e.key==='1')start('estudiar');if(e.key==='2')start('examen');return}
+  if(mode==='fin'){if(e.key==='Enter')home();return}
+  if(/^[1-9]$/.test(e.key)){pick(+e.key-1);return}
+  if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();next();return}
+  if(e.key==='ArrowLeft'){move(-1);return}
+});
+let mvT;addEventListener('mousemove',()=>{document.body.classList.add('mv');clearTimeout(mvT);mvT=setTimeout(()=>document.body.classList.remove('mv'),1500)});
+addEventListener('dblclick',e=>{if(!e.target.closest('button'))fs()});
+home();
+</script>
+</body>
+</html>
